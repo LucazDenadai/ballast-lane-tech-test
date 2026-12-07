@@ -1,6 +1,6 @@
 # ADR-0005: Frontend — Angular with signals, Angular Material and the CDK
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-07
 - **Resolves:** A-10 (UI part)
 - **Covers:** TR-11, TR-12, FR-06, FR-07, TR-16, OPT-07

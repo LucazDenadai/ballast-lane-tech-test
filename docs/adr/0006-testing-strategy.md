@@ -1,6 +1,6 @@
 # ADR-0006: Testing strategy and TDD
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-07
 - **Resolves:** A-07 (testing part), A-09
 - **Covers:** TR-03, TR-10, TR-15
