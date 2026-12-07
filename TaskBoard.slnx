@@ -5,4 +5,7 @@
     <Project Path="src/TaskBoard.Infrastructure/TaskBoard.Infrastructure.csproj" />
     <Project Path="src/TaskBoard.Migrator/TaskBoard.Migrator.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TaskBoard.ArchitectureTests/TaskBoard.ArchitectureTests.csproj" />
+  </Folder>
 </Solution>
