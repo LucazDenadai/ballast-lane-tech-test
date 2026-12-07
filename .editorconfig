@@ -391,3 +391,9 @@ dotnet_naming_style.s_camelcase.required_suffix =
 dotnet_naming_style.s_camelcase.word_separator = 
 dotnet_naming_style.s_camelcase.capitalization = camel_case
 
+
+#### Project-specific analyzer settings ####
+[*.cs]
+# CA1716: identifiers that clash with keywords of other .NET languages (e.g. VB's "Shared").
+# These assemblies are only consumed from C#; keeps the project names of ADR-0002 (TaskBoard.Api.Shared).
+dotnet_diagnostic.CA1716.severity = none
