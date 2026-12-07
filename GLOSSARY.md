@@ -1,0 +1,14 @@
+# Glossary
+
+Domain vocabulary. Code, docs, API and UI use these terms exactly. Source: [ADR-0001](docs/adr/0001-use-case-and-user-story.md).
+
+| Term | Meaning |
+|---|---|
+| **User** | A person with an account (email + password) who owns tasks. |
+| **Task** | A unit of work owned by one user, with a title, optional description, status and optional due date. The "records" of the exercise. |
+| **Owner** | The user a task belongs to. Only the owner can see or change the task. |
+| **Status** | Where a task is in its life cycle: `ToDo`, `InProgress` or `Done`. Any status can change to any other. |
+| **Due date** | Optional calendar date (no time) by which the task should be done. Cannot be set to a date before today. |
+| **Overdue** | A task whose due date is before today and whose status is not `Done`. |
+| **Board** | The view of a user's tasks grouped into one column per status. |
+| **Column** | The part of the board showing the tasks of one status. |
