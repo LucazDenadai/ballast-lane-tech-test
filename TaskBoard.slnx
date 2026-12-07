@@ -11,6 +11,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/TaskBoard.Api.Shared.Tests/TaskBoard.Api.Shared.Tests.csproj" />
     <Project Path="tests/TaskBoard.Application.Tests/TaskBoard.Application.Tests.csproj" />
+    <Project Path="tests/TaskBoard.ArchitectureTests/TaskBoard.ArchitectureTests.csproj" />
     <Project Path="tests/TaskBoard.Domain.Tests/TaskBoard.Domain.Tests.csproj" />
     <Project Path="tests/TaskBoard.Infrastructure.Tests/TaskBoard.Infrastructure.Tests.csproj" />
     <Project Path="tests/TaskBoard.Migrator.Tests/TaskBoard.Migrator.Tests.csproj" />

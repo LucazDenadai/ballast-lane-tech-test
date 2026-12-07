@@ -50,10 +50,11 @@ ADR-0002: projects `Domain`, `Application`, `Infrastructure`, `Api.Shared`, `Use
 | `Users.Api`, `Tasks.Api` | Routes, verbs, binding, status codes, `ProblemDetails`, authorized vs. anonymous access, owner taken from the token | `WebApplicationFactory`, ports replaced by fakes, real JWT validation with a test key | Unit of the API layer (in-memory HTTP) |
 | `Migrator` | Seed is idempotent and the demo password satisfies the policy | Testcontainers PostgreSQL | Unit |
 | Frontend | `AuthService`, `TasksStore`, interceptor, guards, task form and password checklist validation, key component rendering | Angular's default test runner with `TestBed`, `HttpTestingController` | Unit |
+| Architecture | The dependency rule of ADR-0002: exact project references per project, no web/data-access framework in Domain and Application, every project covered | `TaskBoard.ArchitectureTests` reads the `.csproj` files (one table mirroring the ADR-0002 diagram) | Unit |
 
 - End-to-end tests over the real stack (API + database, or browser tests) stay optional (OPT-05).
 - **Naming:** test names read as behaviour, mirroring the Gherkin in the issues, e.g. `Create_WithDueDateBeforeToday_ReturnsValidationError`.
-- **One test project per production project** under `tests/`.
+- **One test project per production project** under `tests/`, plus `TaskBoard.ArchitectureTests` for the cross-cutting dependency rule.
 
 ### TDD workflow (TR-03)
 
