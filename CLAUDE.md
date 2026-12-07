@@ -32,7 +32,7 @@ An authenticated user manages records of the chosen use case through a frontend 
 | Spec and breakdown into tickets | `/to-spec` → `/to-tickets` |
 | Implement a ticket / the whole spec with subagents | `/implement` / `/implement-spec` (both drive `/tdd`) |
 | Hard bug | `/diagnosing-bugs` |
-| Review | `/code-review`; and `/security-review` on every change to auth, login/password handling, tokens, or external input |
+| Review | `/thermo-nuclear-code-quality-review` on **every** pull request before merge; `/code-review`; and `/security-review` on every change to auth, login/password handling, tokens, or external input |
 | PR text | `/pr` |
 | End of session | `/retro`, `/handoff` |
 
