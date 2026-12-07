@@ -10,11 +10,14 @@ namespace TaskBoard.Api.Shared;
 /// </summary>
 public static class ApiDefaults
 {
+    private const string HealthPath = "/health";
+
     public static WebApplicationBuilder AddApiDefaults(this WebApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.Services.AddControllers();
+        builder.Services.AddHealthChecks();
         builder.Services.AddOpenApi();
 
         return builder;
@@ -29,6 +32,8 @@ public static class ApiDefaults
             app.MapOpenApi();
         }
 
+        // Public on purpose (ADR-0004): used by Docker Compose health checks and monitoring.
+        app.MapHealthChecks(HealthPath);
         app.MapControllers();
 
         return app;
