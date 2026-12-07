@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/TaskBoard.Api.Shared/TaskBoard.Api.Shared.csproj" />
+  </ItemGroup>
+
+</Project>
