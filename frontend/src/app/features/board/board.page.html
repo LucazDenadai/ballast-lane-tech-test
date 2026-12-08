@@ -1,0 +1,42 @@
+<div class="board">
+  <h1>My tasks</h1>
+
+  @if (store.loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading tasks" />
+  } @else if (store.error(); as message) {
+    <div class="load-error" role="alert">
+      <span>{{ message }}</span>
+      <button mat-button type="button" (click)="store.load()">Try again</button>
+    </div>
+  } @else if (narrow()) {
+    <mat-tab-group class="board-tabs">
+      @for (column of store.columns(); track column.status) {
+        <mat-tab [label]="column.title + ' (' + column.tasks.length + ')'">
+          <div class="tab-body">
+            <h2 class="visually-hidden">{{ column.title }}</h2>
+            <app-board-column
+              [tasks]="column.tasks"
+              [today]="today"
+              (move)="move($event.task, $event.status)"
+            />
+          </div>
+        </mat-tab>
+      }
+    </mat-tab-group>
+  } @else {
+    <div class="columns">
+      @for (column of store.columns(); track column.status) {
+        <section class="column" [attr.data-status]="column.status" [attr.aria-label]="column.title">
+          <h2>
+            {{ column.title }} <span class="count">{{ column.tasks.length }}</span>
+          </h2>
+          <app-board-column
+            [tasks]="column.tasks"
+            [today]="today"
+            (move)="move($event.task, $event.status)"
+          />
+        </section>
+      }
+    </div>
+  }
+</div>
