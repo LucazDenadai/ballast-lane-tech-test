@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 
+/** Pass as `ariaDescribedBy` when opening, so screen readers read the message with the title. */
+export const CONFIRM_DIALOG_MESSAGE_ID = 'confirm-dialog-message';
+
 export interface ConfirmDialogData {
   title: string;
   message: string;
@@ -16,7 +19,7 @@ export interface ConfirmDialogData {
   template: `
     <h2 mat-dialog-title>{{ data.title }}</h2>
     <mat-dialog-content>
-      <p>{{ data.message }}</p>
+      <p [id]="messageId">{{ data.message }}</p>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" [mat-dialog-close]="false" cdkFocusInitial>Cancel</button>
@@ -39,4 +42,5 @@ export interface ConfirmDialogData {
 })
 export class ConfirmDialogComponent {
   protected readonly data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
+  protected readonly messageId = CONFIRM_DIALOG_MESSAGE_ID;
 }

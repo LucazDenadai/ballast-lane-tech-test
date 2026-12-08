@@ -25,7 +25,7 @@
               [today]="today"
               (move)="move($event.task, $event.status)"
               (edit)="openTaskForm($event)"
-              (remove)="confirmDelete($event)"
+              (remove)="void confirmDelete($event)"
             />
           </div>
         </mat-tab>
@@ -43,7 +43,7 @@
             [today]="today"
             (move)="move($event.task, $event.status)"
             (edit)="openTaskForm($event)"
-            (remove)="confirmDelete($event)"
+            (remove)="void confirmDelete($event)"
           />
         </section>
       }
