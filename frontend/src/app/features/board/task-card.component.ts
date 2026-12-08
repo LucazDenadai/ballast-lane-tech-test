@@ -23,14 +23,24 @@ import { isOverdue, STATUSES, Task, TaskStatus } from './task.model';
       <mat-card-content>
         <div class="header">
           <h3 class="title">{{ task().title }}</h3>
-          <button
-            mat-icon-button
-            type="button"
-            [attr.aria-label]="'Edit ' + task().title"
-            (click)="edit.emit()"
-          >
-            <mat-icon aria-hidden="true">edit</mat-icon>
-          </button>
+          <span class="actions">
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'Edit ' + task().title"
+              (click)="edit.emit()"
+            >
+              <mat-icon aria-hidden="true">edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'Delete ' + task().title"
+              (click)="remove.emit()"
+            >
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          </span>
         </div>
         @if (task().description) {
           <p class="description">{{ task().description }}</p>
@@ -83,8 +93,9 @@ import { isOverdue, STATUSES, Task, TaskStatus } from './task.model';
       gap: 4px;
       margin: -8px -8px 0 0;
     }
-    .header button {
+    .actions {
       flex: none;
+      display: flex;
     }
     .title {
       margin: 8px 0 0;
@@ -147,6 +158,7 @@ export class TaskCardComponent {
   readonly today = input.required<string>();
   readonly statusChange = output<TaskStatus>();
   readonly edit = output();
+  readonly remove = output();
 
   protected readonly statuses = STATUSES;
   protected readonly overdue = computed(() => isOverdue(this.task(), this.today()));

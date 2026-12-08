@@ -19,6 +19,7 @@ export interface TaskMove {
         [today]="today()"
         (statusChange)="move.emit({ task, status: $event })"
         (edit)="edit.emit(task)"
+        (remove)="remove.emit(task)"
       />
     } @empty {
       <p class="empty">
@@ -53,4 +54,5 @@ export class BoardColumnComponent {
   readonly today = input.required<string>();
   readonly move = output<TaskMove>();
   readonly edit = output<Task>();
+  readonly remove = output<Task>();
 }

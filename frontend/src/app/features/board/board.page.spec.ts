@@ -7,6 +7,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
 import { BoardPage } from './board.page';
 import { STATUSES, Task } from './task.model';
+import {
+  CONFIRM_DIALOG_MESSAGE_ID,
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '../../shared/confirm-dialog.component';
 import { TaskFormDialogComponent, TaskFormDialogData } from './task-form-dialog.component';
 import { TasksStore } from './tasks.store';
 
@@ -35,6 +40,7 @@ describe('BoardPage', () => {
     move: vi.fn(),
     create: vi.fn().mockResolvedValue(undefined),
     save: vi.fn().mockResolvedValue(undefined),
+    delete: vi.fn(),
   };
   const snackBar = { open: vi.fn() };
   const announcer = { announce: vi.fn() };
@@ -172,6 +178,49 @@ describe('BoardPage', () => {
     element.querySelector<HTMLButtonElement>('button[aria-label="Edit Task a"]')!.click();
 
     expect(snackBar.open).toHaveBeenCalledWith('This task no longer exists.', 'Close', {
+      duration: 5000,
+    });
+  });
+
+  async function confirmDeleteOfTaskA(confirmed: boolean) {
+    const rendered = await render();
+    dialog.open.mockReturnValue({ afterClosed: () => of(confirmed) });
+    rendered.element
+      .querySelector<HTMLButtonElement>('button[aria-label="Delete Task a"]')!
+      .click();
+    await rendered.fixture.whenStable();
+    await Promise.resolve();
+    return rendered;
+  }
+
+  it('asks for confirmation in a dialog before deleting', async () => {
+    store.delete.mockResolvedValue(undefined);
+
+    await confirmDeleteOfTaskA(true);
+
+    expect(dialog.open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      expect.objectContaining({ role: 'alertdialog', ariaDescribedBy: CONFIRM_DIALOG_MESSAGE_ID }),
+    );
+    const data = dialog.open.mock.calls[0][1].data as ConfirmDialogData;
+    expect(data.message).toContain('Task a');
+    expect(store.delete).toHaveBeenCalledWith('a');
+    expect(snackBar.open).toHaveBeenCalledWith('Task deleted.', 'Close', { duration: 3000 });
+  });
+
+  it('changes nothing when the deletion is cancelled', async () => {
+    await confirmDeleteOfTaskA(false);
+
+    expect(store.delete).not.toHaveBeenCalled();
+    expect(snackBar.open).not.toHaveBeenCalled();
+  });
+
+  it('shows the error when the deletion fails', async () => {
+    store.delete.mockRejectedValue(new Error('Something went wrong. Please try again.'));
+
+    await confirmDeleteOfTaskA(true);
+
+    expect(snackBar.open).toHaveBeenCalledWith('Something went wrong. Please try again.', 'Close', {
       duration: 5000,
     });
   });
