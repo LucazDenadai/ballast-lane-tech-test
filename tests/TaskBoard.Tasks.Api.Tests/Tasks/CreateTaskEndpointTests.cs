@@ -1,45 +1,26 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 using NSubstitute;
 
-using TaskBoard.Application.Common.Authentication;
 using TaskBoard.Application.Tasks;
 using TaskBoard.Domain.Tasks;
 using TaskBoard.Domain.Users;
-using TaskBoard.Infrastructure.Security;
 
 namespace TaskBoard.Tasks.Api.Tests.Tasks;
 
-/// <summary>
-/// <c>POST /tasks</c> with real JWT validation. The token is issued exactly as the Users API issues it,
-/// and the Tasks API accepts it without calling the Users API (#23).
-/// </summary>
+/// <summary><c>POST /tasks</c>, with a token issued exactly as the Users API issues it (#23).</summary>
 public sealed class CreateTaskEndpointTests : IDisposable
 {
     private static readonly Uri TasksUri = new("/tasks", UriKind.Relative);
 
     private readonly User _john = User.Create("john@example.com", "John", "hash", DateTimeOffset.UnixEpoch);
-    private readonly ITaskRepository _tasks = Substitute.For<ITaskRepository>();
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly TasksApiFactory _factory = new();
     private readonly HttpClient _client;
 
-    public CreateTaskEndpointTests()
-    {
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddSingleton(_tasks)));
-        _client = _factory.CreateClient();
-        var token = new JwtTokenService(_factory.Services.GetRequiredService<IOptions<JwtOptions>>(), TimeProvider.System)
-            .CreateAccessToken(_john).Token;
-        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-    }
+    public CreateTaskEndpointTests() => _client = _factory.CreateClientFor(_john);
 
     public void Dispose()
     {
@@ -80,7 +61,7 @@ public sealed class CreateTaskEndpointTests : IDisposable
         using var response = await _client.PostAsJsonAsync(TasksUri, new { title = "Mine", ownerId = Guid.CreateVersion7() });
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        await _tasks.Received(1).AddAsync(Arg.Is<TaskItem>(task => task.OwnerId == _john.Id), Arg.Any<CancellationToken>());
+        await _factory.Tasks.Received(1).AddAsync(Arg.Is<TaskItem>(task => task.OwnerId == _john.Id), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -95,15 +76,15 @@ public sealed class CreateTaskEndpointTests : IDisposable
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         problem.ShouldNotBeNull();
         problem.Errors.Keys.ShouldBe(["title", "description", "status", "dueDate"], ignoreOrder: true);
-        await _tasks.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
+        await _factory.Tasks.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
     }
 
     [Fact]
     public async Task PostTasks_WithoutAToken_Returns401()
     {
-        _client.DefaultRequestHeaders.Authorization = null;
+        using var anonymous = _factory.CreateClient();
 
-        using var response = await _client.PostAsJsonAsync(TasksUri, new { title = "Title" });
+        using var response = await anonymous.PostAsJsonAsync(TasksUri, new { title = "Title" });
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
