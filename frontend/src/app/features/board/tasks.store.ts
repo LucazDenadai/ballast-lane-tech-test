@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { toApiError } from '../../core/api/api-error';
-import { byBoardOrder, STATUSES, Task, TaskStatus } from './task.model';
+import { byBoardOrder, STATUSES, Task, TaskInput, TaskStatus } from './task.model';
 import { TasksApiService } from './tasks-api.service';
 
 /** The board's state (ADR-0005): the only place that calls TasksApiService. Provided by BoardPage. */
@@ -66,6 +66,18 @@ export class TasksStore {
       }
       throw new Error(toApiError(error).message, { cause: error });
     }
+  }
+
+  /** Errors reach the caller unchanged, so the form can show the API's field errors. */
+  async create(input: TaskInput): Promise<void> {
+    const created = await this.api.create(input);
+    this.tasks.update((tasks) => [...tasks, created]);
+  }
+
+  /** Saves an edit. A move still in flight for this task must not overwrite it, so it counts as the latest change. */
+  async save(id: string, input: TaskInput): Promise<void> {
+    this.latestMove.set(id, (this.latestMove.get(id) ?? 0) + 1);
+    this.replace(await this.api.update(id, input));
   }
 
   private replace(task: Task): void {

@@ -14,6 +14,10 @@ export class TasksApiService {
     return firstValueFrom(this.http.get<Task[]>(this.url));
   }
 
+  create(input: TaskInput): Promise<Task> {
+    return firstValueFrom(this.http.post<Task>(this.url, input));
+  }
+
   update(id: string, input: TaskInput): Promise<Task> {
     return firstValueFrom(this.http.put<Task>(`${this.url}/${id}`, input));
   }
