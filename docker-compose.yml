@@ -1,0 +1,77 @@
+# Runs the whole application with one command (ADR-0003, A-11): docker compose up --build
+# Then open http://localhost:4200 and log in with the demo account in the README.
+# Demo only: the database password and the JWT signing key below are public. Never reuse them.
+
+x-db: &db
+  ConnectionStrings__TaskBoard: Host=postgres;Port=5432;Database=taskboard;Username=taskboard;Password=taskboard;GSS Encryption Mode=Disable
+
+x-api-env: &api-env
+  <<: *db
+  ASPNETCORE_ENVIRONMENT: Production
+  Jwt__SigningKey: ${JWT_SIGNING_KEY:-docker-compose-demo-signing-key-not-for-production}
+  # The browser loads the SPA from this origin and calls the APIs from it (CORS).
+  Cors__AllowedOrigins__0: http://localhost:4200
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: taskboard
+      POSTGRES_USER: taskboard
+      POSTGRES_PASSWORD: taskboard
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskboard -d taskboard"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  migrator:
+    build:
+      context: .
+      args:
+        PROJECT: TaskBoard.Migrator
+    environment:
+      <<: *db
+      DOTNET_ENVIRONMENT: Production
+      # Seeds the demo account and its tasks (FR-08); idempotent, so restarts add no duplicates.
+      Seed__DemoData: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  users-api:
+    build:
+      context: .
+      args:
+        PROJECT: TaskBoard.Users.Api
+    environment: *api-env
+    ports:
+      - "5101:8080"
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+
+  tasks-api:
+    build:
+      context: .
+      args:
+        PROJECT: TaskBoard.Tasks.Api
+    environment: *api-env
+    ports:
+      - "5102:8080"
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - users-api
+      - tasks-api
+
+volumes:
+  postgres-data:
