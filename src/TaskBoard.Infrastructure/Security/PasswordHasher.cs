@@ -17,5 +17,16 @@ public sealed class PasswordHasher : IPasswordHasher
 
     public string Hash(string password) => _identityHasher.HashPassword(NoUser, password);
 
-    public bool Verify(string passwordHash, string password) => false;
+    /// <summary>A hash in an older format still verifies; malformed hashes never do.</summary>
+    public bool Verify(string passwordHash, string password)
+    {
+        try
+        {
+            return _identityHasher.VerifyHashedPassword(NoUser, passwordHash, password) is not PasswordVerificationResult.Failed;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
 }
