@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+
 using TaskBoard.Application.Tasks;
 using TaskBoard.Domain.Tasks;
 
@@ -10,4 +12,15 @@ public sealed class TaskRepository(TaskBoardDbContext db) : ITaskRepository
         db.Tasks.Add(task);
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<TaskItem>> ListByOwnerAsync(Guid ownerId, CancellationToken cancellationToken) =>
+        await db.Tasks.AsNoTracking()
+            .Where(task => task.OwnerId == ownerId)
+            .OrderBy(task => task.DueDate == null)
+            .ThenBy(task => task.DueDate)
+            .ThenBy(task => task.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+    public Task<TaskItem?> FindAsync(Guid id, Guid ownerId, CancellationToken cancellationToken) =>
+        db.Tasks.SingleOrDefaultAsync(task => task.Id == id && task.OwnerId == ownerId, cancellationToken);
 }
