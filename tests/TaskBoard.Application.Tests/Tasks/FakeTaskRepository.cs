@@ -27,4 +27,7 @@ internal sealed class FakeTaskRepository : ITaskRepository
         Updated.Add(task);
         return Task.CompletedTask;
     }
+
+    public Task<bool> DeleteAsync(Guid id, Guid ownerId, CancellationToken cancellationToken) =>
+        Task.FromResult(Tasks.RemoveAll(task => task.Id == id && task.OwnerId == ownerId) > 0);
 }

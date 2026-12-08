@@ -70,6 +70,9 @@ public sealed class TasksController : ControllerBase
         return result.ToActionResult(this, task => Created($"/tasks/{task.Id}", task));
     }
 
+    [HttpDelete("{id:guid}")]
+    public IActionResult Delete(Guid id) => StatusCode(StatusCodes.Status501NotImplemented);
+
     /// <summary>Edits a task; changing only its status moves it to another column.</summary>
     [HttpPut("{id:guid}")]
     [ProducesResponseType<TaskView>(StatusCodes.Status200OK)]

@@ -115,6 +115,23 @@ public sealed class TaskRepositoryTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task DeleteAsync_DeletesOnlyTheOwnersTask()
+    {
+        var task = await AddAsync(_owner.Id, "Mine", null, Now);
+
+        await using (var db = postgres.CreateDbContext())
+        {
+            var repository = new TaskRepository(db);
+            (await repository.DeleteAsync(task.Id, Guid.CreateVersion7(), CancellationToken.None)).ShouldBeFalse();
+            (await repository.DeleteAsync(task.Id, _owner.Id, CancellationToken.None)).ShouldBeTrue();
+            (await repository.DeleteAsync(task.Id, _owner.Id, CancellationToken.None)).ShouldBeFalse();
+        }
+
+        await using var readDb = postgres.CreateDbContext();
+        (await readDb.Tasks.AnyAsync()).ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task AddAsync_ForAnOwnerThatDoesNotExist_IsRejectedByTheForeignKey()
     {
         await using var db = postgres.CreateDbContext();

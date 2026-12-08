@@ -26,4 +26,6 @@ public sealed class TaskRepository(TaskBoardDbContext db) : ITaskRepository
 
     /// <summary>The task is tracked since <see cref="FindAsync"/>, so saving writes only the changed columns.</summary>
     public Task UpdateAsync(TaskItem task, CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+
+    public Task<bool> DeleteAsync(Guid id, Guid ownerId, CancellationToken cancellationToken) => Task.FromResult(false);
 }
