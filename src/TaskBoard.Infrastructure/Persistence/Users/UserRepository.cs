@@ -29,4 +29,10 @@ public sealed class UserRepository(TaskBoardDbContext db) : IUserRepository
             return false;
         }
     }
+
+    public Task<User?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
+        Task.FromResult<User?>(null);
+
+    public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult<User?>(null);
 }

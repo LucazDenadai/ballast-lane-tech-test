@@ -16,4 +16,6 @@ public sealed class PasswordHasher : IPasswordHasher
     private readonly PasswordHasher<object> _identityHasher = new();
 
     public string Hash(string password) => _identityHasher.HashPassword(NoUser, password);
+
+    public bool Verify(string passwordHash, string password) => false;
 }
