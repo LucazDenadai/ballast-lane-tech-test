@@ -179,8 +179,9 @@ function readClaims(token: string | null): TokenClaims | null {
     if (!payload) {
       return null;
     }
-    const bytes = Uint8Array.from(atob(payload.replace(/-/g, '+').replace(/_/g, '/')), (c) =>
-      c.charCodeAt(0),
+    const bytes = Uint8Array.from(
+      atob(payload.replaceAll('-', '+').replaceAll('_', '/')),
+      (c) => c.codePointAt(0) ?? 0,
     );
     const claims = JSON.parse(new TextDecoder().decode(bytes)) as Partial<TokenClaims>;
     return typeof claims.exp === 'number'

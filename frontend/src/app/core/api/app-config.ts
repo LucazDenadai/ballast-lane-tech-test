@@ -17,6 +17,17 @@ export async function loadAppConfig(fetchConfig: typeof fetch = fetch): Promise<
   if (!config.usersApiUrl || !config.tasksApiUrl) {
     throw new Error('config.json must set usersApiUrl and tasksApiUrl');
   }
-  const trim = (url: string) => url.replace(/\/+$/, '');
-  return { usersApiUrl: trim(config.usersApiUrl), tasksApiUrl: trim(config.tasksApiUrl) };
+  return {
+    usersApiUrl: trimEnd(config.usersApiUrl, '/'),
+    tasksApiUrl: trimEnd(config.tasksApiUrl, '/'),
+  };
+}
+
+/** Drops trailing copies of one character; a loop, so no regular expression can backtrack. */
+export function trimEnd(value: string, char: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === char) {
+    end--;
+  }
+  return value.slice(0, end);
 }
