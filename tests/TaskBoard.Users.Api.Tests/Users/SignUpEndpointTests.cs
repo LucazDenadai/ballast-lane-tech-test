@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 
 using TaskBoard.Application.Users;
 using TaskBoard.Application.Users.SignUp;
@@ -105,5 +106,17 @@ public sealed class SignUpEndpointTests : IDisposable
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
         problem.ShouldNotBeNull();
         problem.Detail.ShouldBe(SignUpHandler.DuplicateEmailError);
+    }
+
+    [Fact]
+    public async Task PostUsers_WhenSomethingUnexpectedFails_Returns500WithoutTheDetails()
+    {
+        _users.TryAddAsync(default!, default).ThrowsAsyncForAnyArgs(new InvalidOperationException("connection to 10.0.0.5 refused"));
+
+        using var response = await _client.PostAsJsonAsync(UsersUri, new { name = "John", email = "john@example.com", password = StrongPassword });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        (await response.Content.ReadAsStringAsync()).ShouldNotContain("10.0.0.5");
     }
 }
