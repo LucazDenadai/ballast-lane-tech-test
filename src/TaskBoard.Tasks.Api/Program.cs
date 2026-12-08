@@ -1,11 +1,15 @@
 using TaskBoard.Api.Shared;
 using TaskBoard.Application.Tasks.CreateTask;
+using TaskBoard.Application.Tasks.GetTask;
+using TaskBoard.Application.Tasks.ListTasks;
 using TaskBoard.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddApiDefaults();
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("TaskBoard"));
 builder.Services.AddScoped<CreateTaskHandler>();
+builder.Services.AddScoped<ListTasksHandler>();
+builder.Services.AddScoped<GetTaskHandler>();
 
 var app = builder.Build();
 app.MapApiDefaults();
