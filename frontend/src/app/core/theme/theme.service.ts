@@ -28,11 +28,20 @@ export class ThemeService {
   toggle(): void {
     const next: Scheme = this.dark() ? 'light' : 'dark';
     this.choice.set(next);
-    localStorage.setItem(THEME_KEY, next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // Storage blocked or full: the choice still applies, it just is not remembered.
+    }
   }
 }
 
 function readChoice(): Scheme | null {
-  const stored = localStorage.getItem(THEME_KEY);
-  return stored === 'light' || stored === 'dark' ? stored : null;
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    return stored === 'light' || stored === 'dark' ? stored : null;
+  } catch {
+    // Storage blocked (a SecurityError): follow the system rather than fail to start the app.
+    return null;
+  }
 }
