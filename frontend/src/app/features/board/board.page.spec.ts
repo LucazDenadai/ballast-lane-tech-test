@@ -90,12 +90,25 @@ describe('BoardPage', () => {
     expect(element.querySelector('mat-tab-group h2')?.textContent).toContain('To do');
   });
 
-  it('shows a loading indicator while loading', async () => {
+  it('shows card-shaped placeholders in each column while loading, and says so (OPT-12)', async () => {
     const { fixture, element } = await render();
     store.loading.set(true);
     await fixture.whenStable();
 
-    expect(element.querySelector('mat-progress-bar')).not.toBeNull();
+    const status = element.querySelector('[role="status"]');
+    expect(status?.textContent).toContain('Loading tasks');
+    expect(status?.querySelectorAll('.skeleton-column')).toHaveLength(3);
+    expect(status?.querySelectorAll('.skeleton-card').length).toBeGreaterThanOrEqual(3);
+    // The placeholders are decoration: screen readers hear only the status text.
+    expect(status?.querySelector('.skeleton-column')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('shows one column of placeholders on a narrow screen (OPT-12)', async () => {
+    const { fixture, element } = await render({ narrow: true });
+    store.loading.set(true);
+    await fixture.whenStable();
+
+    expect(element.querySelectorAll('.skeleton-column')).toHaveLength(1);
   });
 
   it('shows a load error with a way to retry', async () => {
