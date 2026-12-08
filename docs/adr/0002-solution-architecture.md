@@ -77,6 +77,21 @@ flowchart LR
   App --> Domain[TaskBoard.Domain]
 ```
 
+### Folders by feature inside each layer
+
+Layers stay as projects (the dependency rule is enforced by project references and tests); **inside** each project, code is grouped by feature, not by technical type, so a feature is found by its name in every layer:
+
+```
+TaskBoard.Domain/          Tasks/  Users/
+TaskBoard.Application/     Tasks/CreateTask/, Tasks/UpdateTask/, ...  Users/SignUp/, Users/Login/, ...
+TaskBoard.Infrastructure/  Persistence/Tasks/, Persistence/Users/, Security/
+TaskBoard.Tasks.Api/       Tasks/
+TaskBoard.Users.Api/       Users/, Auth/
+tests/<project>.Tests/     same folders as the project under test
+```
+
+Work is delivered the same way: one issue and one pull request per feature, each crossing every layer it needs (domain → application → data access → API, with tests), instead of one pull request per layer.
+
 ### Where rules live (TR-09)
 
 - Invariants of a single entity (title length, allowed status) are enforced by the entity itself in `Domain`.

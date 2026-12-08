@@ -8,6 +8,7 @@ Work is tracked in GitHub Issues at [LucazDenadai/ballast-lane-tech-test](https:
 - Body sections: **Context** (with matrix IDs, e.g. `FR-02`, `A-04`), **Scope**, **Acceptance criteria** in Gherkin (`Given/When/Then`), **Blocked by**.
 - Blockers use GitHub's native issue dependencies (`blocked by`), and are also listed in the body for readability.
 - Large pieces of work may use native sub-issues.
+- Issues are vertical feature slices (ADR-0002): one feature per issue and per pull request, crossing the layers it needs.
 - Every issue gets exactly one triage label (see [`triage-labels.md`](triage-labels.md)). Decision issues also carry the `adr` label.
 - Commits and PRs reference the issue (`Closes #N`).
 
