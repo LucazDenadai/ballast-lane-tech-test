@@ -12,6 +12,14 @@ Work is tracked in GitHub Issues at [LucazDenadai/ballast-lane-tech-test](https:
 - Every issue gets exactly one triage label (see [`triage-labels.md`](triage-labels.md)). Decision issues also carry the `adr` label.
 - Commits and PRs reference the issue (`Closes #N`).
 
+## Branches and merging
+
+- Branch names: `feat/<issue>-<slug>` for features (`feat/22-2-sign-up-use-case` when a feature is split into several PRs), `docs/<slug>` and `chore/<slug>` for the rest.
+- Every PR targets `main` and is opened only after the previous part of the same feature is merged (no stacked PRs).
+- `main` is protected by a ruleset: changes only through pull requests, the **CI** check (`.github/workflows/ci.yml`: build, format, test) must pass, conversations must be resolved, and force pushes and deletion are blocked. No approval is required: the repository has a single author, and GitHub does not let authors approve their own PRs.
+- Merge commits only (squash and rebase are disabled), so the `test:` (red) and `feat:` (green) commits of TDD stay visible in `main`.
+- Head branches are deleted automatically after the merge.
+
 ## Useful commands
 
 ```sh
