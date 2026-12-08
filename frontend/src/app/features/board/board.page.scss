@@ -1,0 +1,71 @@
+.board {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 8px 0 16px;
+  font: var(--mat-sys-headline-small);
+}
+
+.load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.column {
+  padding: 12px;
+  border-radius: 16px;
+  border-top: 4px solid var(--mat-sys-outline);
+  background: var(--mat-sys-surface-container-low);
+
+  &[data-status='InProgress'] {
+    border-top-color: var(--mat-sys-tertiary);
+  }
+
+  &[data-status='Done'] {
+    border-top-color: var(--mat-sys-primary);
+  }
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font: var(--mat-sys-title-medium);
+}
+
+.count {
+  min-width: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font: var(--mat-sys-label-medium);
+  line-height: 24px;
+  text-align: center;
+}
+
+.tab-body {
+  padding: 16px 0;
+}
+
+// Three tabs must fit a 375px screen without pagination arrows: drop Material's 90px minimum and wide padding.
+mat-tab-group ::ng-deep .mdc-tab {
+  min-width: 0;
+  padding: 0 8px;
+}
