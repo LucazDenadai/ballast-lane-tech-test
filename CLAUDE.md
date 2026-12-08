@@ -33,6 +33,7 @@ An authenticated user manages records of the chosen use case through a frontend 
 | Module and interface design | `/codebase-design` |
 | Spec and breakdown into tickets | `/to-spec` → `/to-tickets` |
 | Implement a ticket / the whole spec with subagents | `/implement` / `/implement-spec` (both drive `/tdd`) |
+| Writing any code (always on, level `full`) | `/ponytail` ([DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), user-level skill): the smallest complete change, no abstraction nobody asked for. Never cuts validation at trust boundaries, security, tests, or the Clean Architecture layers |
 | Hard bug | `/diagnosing-bugs` |
 | Review | `/thermo-nuclear-code-quality-review` on **every** pull request before merge (rules 9–10); `/code-review`; and `/security-review` on every change to auth, login/password handling, tokens, or external input |
 | PR text | `/pr` |
