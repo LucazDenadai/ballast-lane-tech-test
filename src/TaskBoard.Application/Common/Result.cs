@@ -10,6 +10,9 @@ public sealed record ValidationError(IReadOnlyDictionary<string, string[]> Field
 /// <summary>The request clashes with existing data, e.g. an email already registered.</summary>
 public sealed record ConflictError(string Message) : Error(Message);
 
+/// <summary>The resource does not exist, or belongs to someone else and must not be revealed.</summary>
+public sealed record NotFoundError(string Message) : Error(Message);
+
 /// <summary>The caller could not be authenticated, e.g. wrong credentials.</summary>
 public sealed record UnauthorizedError(string Message) : Error(Message);
 

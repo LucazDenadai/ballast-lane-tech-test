@@ -60,11 +60,52 @@ public sealed class TaskRepositoryTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task ListByOwnerAsync_ReturnsOnlyTheOwnersTasksInBoardOrder()
+    {
+        var someoneElse = User.Create("mary@example.com", "Mary", "hash", Now);
+        await using (var db = postgres.CreateDbContext())
+        {
+            await new UserRepository(db).TryAddAsync(someoneElse, CancellationToken.None);
+        }
+
+        var noDueDate = await AddAsync(_owner.Id, "No due date", null, Now);
+        var later = await AddAsync(_owner.Id, "Later", new DateOnly(2026, 12, 20), Now);
+        var soonOlder = await AddAsync(_owner.Id, "Soon, older", new DateOnly(2026, 12, 10), Now);
+        var soonNewer = await AddAsync(_owner.Id, "Soon, newer", new DateOnly(2026, 12, 10), Now.AddMinutes(1));
+        await AddAsync(someoneElse.Id, "Not mine", new DateOnly(2026, 12, 9), Now);
+
+        await using var readDb = postgres.CreateDbContext();
+        var tasks = await new TaskRepository(readDb).ListByOwnerAsync(_owner.Id, CancellationToken.None);
+
+        tasks.Select(task => task.Id).ShouldBe([soonOlder.Id, soonNewer.Id, later.Id, noDueDate.Id]);
+    }
+
+    [Fact]
+    public async Task FindAsync_ReturnsTheTaskOnlyToItsOwner()
+    {
+        var task = await AddAsync(_owner.Id, "Mine", null, Now);
+
+        await using var db = postgres.CreateDbContext();
+        var repository = new TaskRepository(db);
+        (await repository.FindAsync(task.Id, _owner.Id, CancellationToken.None)).ShouldNotBeNull().Title.ShouldBe("Mine");
+        (await repository.FindAsync(task.Id, Guid.CreateVersion7(), CancellationToken.None)).ShouldBeNull();
+        (await repository.FindAsync(Guid.CreateVersion7(), _owner.Id, CancellationToken.None)).ShouldBeNull();
+    }
+
+    [Fact]
     public async Task AddAsync_ForAnOwnerThatDoesNotExist_IsRejectedByTheForeignKey()
     {
         await using var db = postgres.CreateDbContext();
 
         await Should.ThrowAsync<DbUpdateException>(() => new TaskRepository(db).AddAsync(
             TaskItem.Create(Guid.CreateVersion7(), "Orphan", null, TaskItemStatus.ToDo, null, Now), CancellationToken.None));
+    }
+
+    private async Task<TaskItem> AddAsync(Guid ownerId, string title, DateOnly? dueDate, DateTimeOffset createdAt)
+    {
+        var task = TaskItem.Create(ownerId, title, null, TaskItemStatus.ToDo, dueDate, createdAt);
+        await using var db = postgres.CreateDbContext();
+        await new TaskRepository(db).AddAsync(task, CancellationToken.None);
+        return task;
     }
 }
