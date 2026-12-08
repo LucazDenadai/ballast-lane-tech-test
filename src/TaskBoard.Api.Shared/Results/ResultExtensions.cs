@@ -20,6 +20,7 @@ public static class ResultExtensions
             null => onSuccess(result.Value),
             ValidationError error => controller.ValidationProblem(new ValidationProblemDetails(error.Fields.ToDictionary())),
             ConflictError error => controller.Problem(error.Message, statusCode: StatusCodes.Status409Conflict),
+            UnauthorizedError error => controller.Problem(error.Message, statusCode: StatusCodes.Status401Unauthorized),
             var error => throw new InvalidOperationException($"No HTTP mapping for {error.GetType().Name}."),
         };
     }
