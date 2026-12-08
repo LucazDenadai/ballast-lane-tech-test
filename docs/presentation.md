@@ -8,7 +8,7 @@ The plan for the live presentation (FR-10): about **15 minutes** of talk and dem
 | 2 | Architecture | 3 min | Diagram below, `src/` tree, [ADR-0002](adr/0002-solution-architecture.md) |
 | 3 | Key design choices | 2 min | Table below and the ADRs |
 | 4 | Demo | 5 min | The app at http://localhost:4200, then the API with `curl` |
-| 5 | Testing and TDD | 2 min | `git log`, test projects, [ADR-0006](adr/0006-testing-strategy.md) |
+| 5 | Testing and TDD | 2 min | `git log`, test projects, [ADR-0006](adr/0006-testing-strategy.md); how the next feature would ship: [feature-playbook.md](feature-playbook.md) |
 | 6 | GenAI | 1.5 min | [genai.md](genai.md) |
 | — | Code review | panel's time | "Likely questions" below |
 

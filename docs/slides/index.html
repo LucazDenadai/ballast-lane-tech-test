@@ -179,14 +179,14 @@
 <!-- 6. Worked example -->
 <section class="slide">
   <p class="kicker">2 · How I built it</p>
-  <h1>The cycle on a real next step: multiple projects (#118)</h1>
+  <h1>The plan for a real next step: multiple projects (#118)</h1>
   <table>
-    <tr><th style="width:250px">Skill</th><th>What it produces for #118</th></tr>
+    <tr><th style="width:250px">Skill</th><th>What it would produce for #118 (not built yet)</th></tr>
     <tr><td><code>/wayfinder</code></td><td>The decisions to take first: existing tasks, URL shape, deleting a project, sharing</td></tr>
-    <tr><td><code>/grill-with-docs</code></td><td><b>ADR-0009</b>: every user gets a <b>"My tasks"</b> project holding their old tasks; <code>/projects/{id}/tasks</code>; another user's project is a <b>404</b>; a project with tasks cannot be deleted</td></tr>
-    <tr><td><code>/prototype</code> · <code>/research</code></td><td>Can the EF Core migration backfill the default projects in one statement? Checked in code and the official docs</td></tr>
+    <tr><td><code>/grill-with-docs</code></td><td><b>ADR-0009</b>: every user gets a <b>"My tasks"</b> project holding their old tasks; <code>/projects/{projectId}/tasks</code>; another user's project is a <b>404</b>; a project with tasks cannot be deleted</td></tr>
+    <tr><td><code>/prototype</code> · <code>/research</code></td><td>Can the EF Core migration backfill the default projects in one statement? To check in code and in the official docs</td></tr>
     <tr><td><code>/codebase-design</code></td><td><code>Project</code> entity, <code>IProjectRepository</code> port, <code>ProjectsController</code>, a project switcher in the SPA</td></tr>
-    <tr><td><code>/to-spec</code> → <code>/to-tickets</code></td><td>5 sub-issues with Gherkin, each one PR: Domain → migration → API → frontend → integration test</td></tr>
+    <tr><td><code>/to-spec</code> → <code>/to-tickets</code></td><td>6 planned sub-issues with Gherkin, each one PR: Domain → migration → Application → API → frontend → integration test</td></tr>
     <tr><td><code>/implement</code> → <code>/tdd</code> · <code>/ponytail</code></td><td>Red commit, green commit, per ticket; the smallest change that passes</td></tr>
     <tr><td><code>/thermo-nuclear-…-review</code> · <code>/security-review</code></td><td>Every PR; the API ticket also gets a security review: every query filters by owner <b>and</b> project</td></tr>
     <tr><td><code>/pr</code> · <code>/retro</code> · <code>/handoff</code></td><td>Short PR with the findings table, the lesson, the next ticket</td></tr>
