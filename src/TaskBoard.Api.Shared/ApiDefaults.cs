@@ -46,7 +46,8 @@ public static class ApiDefaults
             {
                 var headers = context.Response.Headers;
                 headers.XContentTypeOptions = "nosniff";
-                headers["Cross-Origin-Resource-Policy"] = "same-site";
+                // same-origin: CORP never applies to CORS fetches, so the SPA on another origin is unaffected.
+                headers["Cross-Origin-Resource-Policy"] = "same-origin";
                 // Responses carry one user's data: never cache them.
                 headers.CacheControl = "no-store";
                 return Task.CompletedTask;
