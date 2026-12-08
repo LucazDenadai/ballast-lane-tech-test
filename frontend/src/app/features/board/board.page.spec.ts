@@ -95,12 +95,24 @@ describe('BoardPage', () => {
     store.loading.set(true);
     await fixture.whenStable();
 
-    const status = element.querySelector('[role="status"]');
-    expect(status?.textContent).toContain('Loading tasks');
-    expect(status?.querySelectorAll('.skeleton-column')).toHaveLength(3);
-    expect(status?.querySelectorAll('.skeleton-card').length).toBeGreaterThanOrEqual(3);
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('Loading tasks');
+    expect(element.querySelectorAll('.skeleton-column')).toHaveLength(3);
+    expect(element.querySelectorAll('.skeleton-card').length).toBeGreaterThanOrEqual(3);
     // The placeholders are decoration: screen readers hear only the status text.
-    expect(status?.querySelector('.skeleton-column')?.getAttribute('aria-hidden')).toBe('true');
+    expect(element.querySelector('.skeleton')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('keeps the status region in the page, so filling it is announced (OPT-12)', async () => {
+    const { fixture, element } = await render();
+    const status = element.querySelector('[role="status"]');
+    expect(status).not.toBeNull();
+    expect(status?.textContent?.trim()).toBe('');
+
+    store.loading.set(true);
+    await fixture.whenStable();
+
+    expect(element.querySelector('[role="status"]')).toBe(status);
+    expect(status?.textContent).toContain('Loading tasks');
   });
 
   it('shows one column of placeholders on a narrow screen (OPT-12)', async () => {
@@ -109,6 +121,8 @@ describe('BoardPage', () => {
     await fixture.whenStable();
 
     expect(element.querySelectorAll('.skeleton-column')).toHaveLength(1);
+    // Like the real tab view, without the framed column of the wide layout.
+    expect(element.querySelector('.skeleton-column.column')).toBeNull();
   });
 
   it('shows a load error with a way to retry', async () => {
