@@ -15,7 +15,7 @@ public class SecurityHeadersTests(WebApplicationFactory<Program> factory) : ICla
         using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
 
         response.Headers.GetValues("X-Content-Type-Options").ShouldBe(["nosniff"]);
-        response.Headers.GetValues("Cross-Origin-Resource-Policy").ShouldBe(["same-site"]);
+        response.Headers.GetValues("Cross-Origin-Resource-Policy").ShouldBe(["same-origin"]);
         response.Headers.CacheControl?.NoStore.ShouldBe(true);
     }
 }
