@@ -61,7 +61,9 @@ Why it is written this way:
 
 ## 3. Representative output
 
-The generated code, as merged after review. The entity guards its own invariants (`src/TaskBoard.Domain/Tasks/TaskItem.cs`):
+The generated code after review, **abridged**: `// ...` marks omitted lines (mostly `ArgumentNullException.ThrowIfNull` guards, `[ProducesResponseType]` attributes and the other actions). Comments are as they are in the files. Follow the paths for the full code.
+
+The entity guards its own invariants (`src/TaskBoard.Domain/Tasks/TaskItem.cs`):
 
 ```csharp
 public static bool IsValidTitle(string title)
@@ -70,8 +72,10 @@ public static bool IsValidTitle(string title)
     return title.Trim().Length is > 0 and <= TitleMaxLength;
 }
 
-/// The due date rule ("not before today") needs a clock and lives in the use case;
+/// <summary>
+/// Creates a task. The due date rule ("not before today") needs a clock and lives in the use case;
 /// the entity only guards the invariants that need nothing else.
+/// </summary>
 public static TaskItem Create(
     Guid ownerId, string title, string? description, TaskItemStatus status, DateOnly? dueDate, DateTimeOffset now)
 {
@@ -91,10 +95,12 @@ The use case validates every field at once, returns a `Result` instead of throwi
 ```csharp
 public async Task<Result<TaskView>> HandleAsync(UpdateTaskCommand command, CancellationToken cancellationToken)
 {
+    ArgumentNullException.ThrowIfNull(command);
+
     var task = await tasks.FindAsync(command.Id, command.OwnerId, cancellationToken);
     if (task is null)
     {
-        return TaskNotFound.Error;   // also for another user's task
+        return TaskNotFound.Error;
     }
 
     var now = timeProvider.GetUtcNow();
@@ -116,22 +122,30 @@ public async Task<Result<TaskView>> HandleAsync(UpdateTaskCommand command, Cance
 
     task.Update(command.Title, command.Description, status, command.DueDate, now);
     await tasks.UpdateAsync(task, cancellationToken);
+
     return TaskView.From(task);
 }
 ```
 
-The controller only translates HTTP. The owner comes from the token (`src/TaskBoard.Tasks.Api/Tasks/TasksController.cs`):
+The controller only translates HTTP. `FindAsync` filters by owner, so another user's task is not found. The owner comes from the token, and the `Result` becomes 200, 400 `ValidationProblemDetails` or 404 `ProblemDetails` (`src/TaskBoard.Tasks.Api/Tasks/TasksController.cs`):
 
 ```csharp
+/// <summary>The caller's board. Every endpoint needs an access token (ADR-0004).</summary>
 [ApiController]
 [Authorize]
 [Route("tasks")]
 public sealed class TasksController : ControllerBase
 {
+    // ... List, Get, Create, Delete
+
+    /// <summary>Edits a task; changing only its status moves it to another column.</summary>
     [HttpPut("{id:guid}")]
+    // ... [ProducesResponseType] attributes
     public async Task<IActionResult> Update(
         Guid id, TaskRequest request, [FromServices] UpdateTaskHandler handler, CancellationToken cancellationToken)
     {
+        // ... ArgumentNullException.ThrowIfNull(request) and (handler)
+
         if (User.GetUserId() is not { } ownerId)
         {
             return Unauthorized();
@@ -139,22 +153,28 @@ public sealed class TasksController : ControllerBase
 
         var command = new UpdateTaskCommand(id, ownerId, request.Title ?? "", request.Description, request.Status, request.DueDate);
         var result = await handler.HandleAsync(command, cancellationToken);
-        return result.ToActionResult(this, Ok);   // 200, 400 ValidationProblemDetails or 404 ProblemDetails
+
+        return result.ToActionResult(this, Ok);
     }
 }
 ```
 
-Every repository query is scoped to the owner (`TaskRepository.cs`):
+Every repository query is scoped to the owner (`src/TaskBoard.Infrastructure/Persistence/Tasks/TaskRepository.cs`):
 
 ```csharp
 db.Tasks.SingleOrDefaultAsync(task => task.Id == id && task.OwnerId == ownerId, cancellationToken);
 ```
 
-And the tests that were written before that code (`UpdateTaskHandlerTests.cs`, "today" is a `FakeTimeProvider`):
+And the tests that were written before that code (`tests/TaskBoard.Application.Tests/Tasks/UpdateTask/UpdateTaskHandlerTests.cs`; "today" comes from a `FakeTimeProvider`):
 
 ```csharp
 [Fact]
-public async Task HandleAsync_KeepingAPastDueDate_IsAllowed() { ... }
+public async Task HandleAsync_KeepingAPastDueDate_IsAllowed()
+{
+    var result = await _handler.HandleAsync(new UpdateTaskCommand(_task.Id, Me, "Renamed", null, "ToDo", PastDueDate), CancellationToken.None);
+
+    result.Value.Title.ShouldBe("Renamed");
+}
 
 [Fact]
 public async Task HandleAsync_ChangingTheDueDateToBeforeToday_NamesTheDueDate()
@@ -182,8 +202,8 @@ public async Task HandleAsync_WithAnotherUsersTaskOrAnUnknownId_ReturnsNotFound(
 No AI output was trusted because it looked right. Each layer of checking caught something the one before it missed (see section 5):
 
 1. **Tests written first.** The failing test is committed before the code (50 `(red)` commits in the history), so the code is checked against intent, not against itself. A test that passes straight away is a warning sign and gets a second look.
-2. **The compiler as reviewer.** Warnings are errors and the .NET analyzers are on, together with `dotnet format --verify-no-changes`. They caught an obsolete Testcontainers API and analyzer violations (CA1000, CA1711) in generated code.
-3. **Architecture tests.** The dependency rule is a test: each project's references are checked against an allowlist, so a generated `using` that crosses a layer fails the build.
+2. **The compiler as reviewer.** Warnings are errors and the .NET analyzers are on, together with `dotnet format --verify-no-changes`. They caught an obsolete Testcontainers API and analyzer violations (CA1000, CA1711) in generated code, before it was ever committed, which is why no commit shows them.
+3. **Architecture tests.** The dependency rule is a test: each `.csproj`'s project, package and framework references are checked against an allowlist, so a reference that crosses a layer fails the tests.
 4. **Real infrastructure.** Repository tests run against PostgreSQL in Testcontainers, not an in-memory fake, so EF translation and unique indexes are really exercised.
 5. **An independent review on every PR.** A separate reviewer subagent, with no memory of writing the code, reads the diff against the ADRs and reports issues with severity. Every PR description ends with a *finding → resolution (commit)* table.
 6. **Running it.** Each feature was exercised end to end: `curl` against the APIs, the real UI in Chrome against the real APIs (also at 375 px and in dark mode), console checked for errors, and finally `docker compose up` on a clean volume.
@@ -220,7 +240,7 @@ Pattern: the AI was reliable at structure and boilerplate, and weakest at **conc
 - The Users API issues short-lived JWT access tokens (HMAC-SHA256, at least 32-byte key, validated at start-up). Both APIs validate issuer, audience, lifetime and signature.
 - Every task endpoint is `[Authorize]`; the owner id is read from the token's claims, never from the request.
 - Every query filters by owner. Another user's task returns **404, like a missing one**, so ids cannot be probed. There is a test for each handler.
-- Passwords are hashed with ASP.NET Core Identity's hasher. The policy (length, character classes, not containing the email) is enforced in the Application layer and mirrored in the frontend checklist, counted the same way (UTF-16 units).
+- Passwords are hashed with ASP.NET Core Identity's hasher. The policy (length, character classes, not containing the email, not a common password) is enforced in the Application layer and mirrored in the frontend checklist, counted the same way (UTF-16 units).
 - Login gives the same message and the same timing for an unknown email and a wrong password.
 - The frontend sends the token only to the configured API origins and logs out on a 401. CORS allows only the configured origin; the Compose test showed another origin refused.
 
