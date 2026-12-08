@@ -77,11 +77,11 @@ dotnet build -warnaserror
 dotnet format --verify-no-changes
 
 # Frontend: unit and component tests (Vitest), lint and Prettier
-cd frontend && npm test -- --watch=false && npm run lint
+(cd frontend && npm test -- --watch=false && npm run lint)
 
 # Coverage (ADR-0006): Cobertura files per test project, and frontend/coverage/ (HTML + lcov)
 dotnet test --collect "XPlat Code Coverage"
-cd frontend && npm test -- --watch=false --coverage
+(cd frontend && npm test -- --watch=false --coverage)
 ```
 
 CI also sends both to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=LucazDenadai_ballast-lane-tech-test), whose quality gate must pass ([security.md](docs/security.md)).

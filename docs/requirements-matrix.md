@@ -77,4 +77,4 @@ Only after everything mandatory is done (CLAUDE.md rule 6).
 | OPT-11 | Dark mode following the system preference, with a toolbar toggle that is remembered. | Done (#84) |
 | OPT-12 | Card-shaped loading skeletons on the board. | Done (#85) |
 | OPT-13 | Security checks: vulnerable dependencies in CI, OWASP ZAP baseline scan, OWASP API Security Top 10 checklist. | Done (#46): see [security.md](security.md) |
-| OPT-14 | Static analysis and coverage of both stacks with SonarQube Cloud, with a quality gate on every pull request. | Done (#113) |
+| OPT-14 | Static analysis and coverage of both stacks with SonarQube Cloud, with a quality gate on every push and same-repository pull request. | Done (#113) |

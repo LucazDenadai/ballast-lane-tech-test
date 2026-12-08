@@ -13,7 +13,7 @@ Every pull request runs both checks; a High or Critical finding fails the build 
 
 ## Static analysis (SonarQube Cloud)
 
-Every pull request is analysed by [SonarQube Cloud](https://sonarcloud.io/project/overview?id=LucazDenadai_ballast-lane-tech-test): bugs, code smells, security hotspots and the test coverage of both stacks. A failed quality gate fails the CI job (#113).
+Every push to `main` and every pull request from this repository is analysed by [SonarQube Cloud](https://sonarcloud.io/project/overview?id=LucazDenadai_ballast-lane-tech-test): bugs, code smells, security hotspots and the test coverage of both stacks. A failed quality gate fails the CI job (#113).
 
 ## OWASP ZAP baseline scan
 
