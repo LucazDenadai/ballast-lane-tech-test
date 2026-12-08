@@ -16,6 +16,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { map } from 'rxjs';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component';
 import { BoardColumnComponent } from './board-column.component';
 import { STATUSES, Task, TaskStatus } from './task.model';
 import {
@@ -85,6 +86,33 @@ export class BoardPage implements OnInit {
           this.newTaskButton().nativeElement.focus();
         } else if (result === 'gone') {
           this.snackBar.open('This task no longer exists.', 'Close', { duration: 5000 });
+        }
+      });
+  }
+
+  /** Asks in a Material dialog first (#31); the card stays until the API confirms the deletion. */
+  protected confirmDelete(task: Task): void {
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+        data: {
+          title: 'Delete task?',
+          message: `"${task.title}" will be deleted. This cannot be undone.`,
+          confirm: 'Delete',
+        },
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .subscribe(async (confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        try {
+          await this.store.delete(task.id);
+          this.snackBar.open('Task deleted.', 'Close', { duration: 3000 });
+          // The card and its delete button are gone, so focus a button that is still there.
+          this.newTaskButton().nativeElement.focus();
+        } catch (error) {
+          this.snackBar.open((error as Error).message, 'Close', { duration: 5000 });
         }
       });
   }
