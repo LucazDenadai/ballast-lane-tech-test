@@ -35,10 +35,18 @@ public class RefreshTokenTests
     [Theory]
     [InlineData("")]
     [InlineData("abc")]
+    [InlineData("gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg")]
+    [InlineData("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")]
     public void Create_WithAHashThatIsNotSha256Hex_Throws(string hash) =>
         Should.Throw<ArgumentException>(() => RefreshToken.Create(UserId, hash, Now, TimeSpan.FromDays(7)));
 
     [Fact]
     public void Create_WithoutAUser_Throws() =>
         Should.Throw<ArgumentException>(() => RefreshToken.Create(Guid.Empty, Hash, Now, TimeSpan.FromDays(7)));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Create_WithALifetimeThatIsNotPositive_Throws(int days) =>
+        Should.Throw<ArgumentOutOfRangeException>(() => RefreshToken.Create(UserId, Hash, Now, TimeSpan.FromDays(days)));
 }

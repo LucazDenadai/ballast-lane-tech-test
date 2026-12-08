@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+
 using TaskBoard.Domain.Users;
 using TaskBoard.Infrastructure.Persistence.Users;
 
@@ -98,6 +100,27 @@ public sealed class RefreshTokenRepositoryTests(PostgresFixture postgres) : IAsy
         (await FindAsync(johnFirst.TokenHash))!.RevokedAt.ShouldBe(Now);
         (await FindAsync(johnSecond.TokenHash))!.RevokedAt.ShouldBe(Now.AddHours(1));
         (await FindAsync(mary.TokenHash))!.IsActive(Now.AddHours(1)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task AddAsync_WithAHashAlreadyStored_IsRejectedByTheUniqueIndex()
+    {
+        await AddAsync(_john, 'a');
+
+        await Should.ThrowAsync<DbUpdateException>(() => AddAsync(_mary, 'a'));
+    }
+
+    [Fact]
+    public async Task DeletingAUser_DeletesTheirTokens()
+    {
+        var token = await AddAsync(_john, 'a');
+
+        await using (var db = postgres.CreateDbContext())
+        {
+            await db.Users.Where(user => user.Id == _john.Id).ExecuteDeleteAsync();
+        }
+
+        (await FindAsync(token.TokenHash)).ShouldBeNull();
     }
 
     private async Task<RefreshToken> AddAsync(User user, char hashDigit)
