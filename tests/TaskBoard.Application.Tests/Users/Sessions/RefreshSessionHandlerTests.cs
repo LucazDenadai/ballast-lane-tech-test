@@ -77,9 +77,12 @@ public class RefreshSessionHandlerTests
         var (otherDevice, _) = await LogInAsync();
         var rotated = await _handler.HandleAsync(login.RefreshToken, CancellationToken.None);
 
+        var tokensBefore = _refreshTokens.Tokens.Count;
+
         var result = await _handler.HandleAsync(login.RefreshToken, CancellationToken.None);
 
         result.Error.ShouldBe(new UnauthorizedError(RefreshSessionHandler.SessionEndedError));
+        _refreshTokens.Tokens.Count.ShouldBe(tokensBefore);
         (await _handler.HandleAsync(rotated.Value!.RefreshToken, CancellationToken.None)).IsSuccess.ShouldBeFalse();
         (await _handler.HandleAsync(otherDevice.RefreshToken, CancellationToken.None)).IsSuccess.ShouldBeFalse();
     }
@@ -93,6 +96,21 @@ public class RefreshSessionHandlerTests
         var result = await _handler.HandleAsync(login.RefreshToken, CancellationToken.None);
 
         result.Error.ShouldBe(new UnauthorizedError(RefreshSessionHandler.SessionEndedError));
+    }
+
+    [Fact]
+    public async Task HandleAsync_AfterLogout_IsUnauthorizedAndRevokesEveryTokenOfTheUser()
+    {
+        var (login, _) = await LogInAsync();
+        var (otherDevice, other) = await LogInAsync();
+        await new LogoutHandler(_refreshTokens, _clock).HandleAsync(login.RefreshToken, CancellationToken.None);
+
+        var result = await _handler.HandleAsync(login.RefreshToken, CancellationToken.None);
+
+        // A logged-out token coming back is treated like any reused token (ADR-0004).
+        result.Error.ShouldBe(new UnauthorizedError(RefreshSessionHandler.SessionEndedError));
+        _refreshTokens.Revoked.ShouldContainKey(other.Id);
+        (await _handler.HandleAsync(otherDevice.RefreshToken, CancellationToken.None)).IsSuccess.ShouldBeFalse();
     }
 
     private async Task<(SessionTokens Tokens, RefreshToken Stored)> LogInAsync()
