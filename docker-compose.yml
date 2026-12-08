@@ -2,9 +2,12 @@
 # Then open http://localhost:4200 and log in with the demo account in the README.
 # Demo only: the database password and the JWT signing key below are public. Never reuse them.
 
+x-db: &db
+  ConnectionStrings__TaskBoard: Host=postgres;Port=5432;Database=taskboard;Username=taskboard;Password=taskboard;GSS Encryption Mode=Disable
+
 x-api-env: &api-env
+  <<: *db
   ASPNETCORE_ENVIRONMENT: Production
-  ConnectionStrings__TaskBoard: Host=postgres;Port=5432;Database=taskboard;Username=taskboard;Password=taskboard
   Jwt__SigningKey: ${JWT_SIGNING_KEY:-docker-compose-demo-signing-key-not-for-production}
   # The browser loads the SPA from this origin and calls the APIs from it (CORS).
   Cors__AllowedOrigins__0: http://localhost:4200
@@ -30,8 +33,8 @@ services:
       args:
         PROJECT: TaskBoard.Migrator
     environment:
+      <<: *db
       DOTNET_ENVIRONMENT: Production
-      ConnectionStrings__TaskBoard: Host=postgres;Port=5432;Database=taskboard;Username=taskboard;Password=taskboard
       # Seeds the demo account and its tasks (FR-08); idempotent, so restarts add no duplicates.
       Seed__DemoData: "true"
     depends_on:
