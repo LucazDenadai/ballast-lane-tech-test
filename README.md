@@ -65,8 +65,9 @@ In Development the APIs also serve their OpenAPI description at `/openapi/v1.jso
 ## Running the tests
 
 ```bash
-# Backend: one test project per layer, plus architecture tests.
-# The Infrastructure tests use Testcontainers, so Docker must be running.
+# Backend: one test project per layer, architecture tests, and integration tests
+# (both APIs against a real PostgreSQL, ADR-0008). Infrastructure and integration
+# tests use Testcontainers, so Docker must be running.
 dotnet test
 
 # Backend quality gates (as in "done" below)
@@ -77,7 +78,7 @@ dotnet format --verify-no-changes
 cd frontend && npm test -- --watch=false && npm run lint
 ```
 
-"Done" for every change: `dotnet build` with no warnings, `dotnet format --verify-no-changes` and `dotnet test` green; frontend lint and tests green; no warnings in the browser console. Testing strategy: [ADR-0006](docs/adr/0006-testing-strategy.md).
+"Done" for every change: `dotnet build` with no warnings, `dotnet format --verify-no-changes` and `dotnet test` green; frontend lint and tests green; no warnings in the browser console. Testing strategy: [ADR-0006](docs/adr/0006-testing-strategy.md) and [ADR-0008](docs/adr/0008-integration-tests.md).
 
 ## Architecture
 
