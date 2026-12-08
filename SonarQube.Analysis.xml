@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SonarQube Cloud settings for the CI analysis (.github/workflows/ci.yml). Why each rule is ignored: docs/security.md. -->
+<SonarQubeAnalysisProperties xmlns="http://www.sonarsource.com/msbuild/integration/2015/1">
+  <Property Name="sonar.host.url">https://sonarcloud.io</Property>
+  <Property Name="sonar.cs.opencover.reportsPaths">coverage/**/coverage.opencover.xml</Property>
+  <Property Name="sonar.javascript.lcov.reportPaths">frontend/coverage/frontend/lcov.info</Property>
+  <Property Name="sonar.exclusions">**/Migrations/**,frontend/coverage/**</Property>
+  <Property Name="sonar.coverage.exclusions">tests/**,**/*.spec.ts,frontend/src/main.ts</Property>
+  <Property Name="sonar.qualitygate.wait">true</Property>
+
+  <Property Name="sonar.issue.ignore.multicriteria">pwdTests,pwdDemo,staticDispose,nullForgiving,todoStatus,testLiterals,taskCtor</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pwdTests.ruleKey">csharpsquid:S2068</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pwdTests.resourceKey">tests/**</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pwdDemo.ruleKey">csharpsquid:S2068</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.pwdDemo.resourceKey">src/TaskBoard.Infrastructure/Persistence/DemoData.cs</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.staticDispose.ruleKey">csharpsquid:S2325</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.staticDispose.resourceKey">tests/**</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.nullForgiving.ruleKey">csharpsquid:S8970</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.nullForgiving.resourceKey">**/*.cs</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.todoStatus.ruleKey">csharpsquid:S1135</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.todoStatus.resourceKey">src/TaskBoard.Application/Tasks/*.cs</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.testLiterals.ruleKey">csharpsquid:S1192</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.testLiterals.resourceKey">tests/**</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.taskCtor.ruleKey">csharpsquid:S107</Property>
+  <Property Name="sonar.issue.ignore.multicriteria.taskCtor.resourceKey">src/TaskBoard.Domain/Tasks/TaskItem.cs</Property>
+</SonarQubeAnalysisProperties>
