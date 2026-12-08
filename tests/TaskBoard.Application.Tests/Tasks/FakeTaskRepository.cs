@@ -19,4 +19,12 @@ internal sealed class FakeTaskRepository : ITaskRepository
 
     public Task<TaskItem?> FindAsync(Guid id, Guid ownerId, CancellationToken cancellationToken) =>
         Task.FromResult(Tasks.SingleOrDefault(task => task.Id == id && task.OwnerId == ownerId));
+
+    public List<TaskItem> Updated { get; } = [];
+
+    public Task UpdateAsync(TaskItem task, CancellationToken cancellationToken)
+    {
+        Updated.Add(task);
+        return Task.CompletedTask;
+    }
 }
