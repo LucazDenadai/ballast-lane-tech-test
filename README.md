@@ -121,6 +121,7 @@ docs/                        requirements, matrix, ADRs
 | [`docs/adr/0005-frontend.md`](docs/adr/0005-frontend.md) | ADR-0005: Angular with signals, Angular Material and the CDK; structure and screens. |
 | [`docs/adr/0006-testing-strategy.md`](docs/adr/0006-testing-strategy.md) | ADR-0006: test per layer, Testcontainers for data access, TDD workflow, coverage. |
 | [`docs/genai.md`](docs/genai.md) | How GenAI (Claude Code) was used: the prompt, representative output, validation, corrections and edge cases. |
+| [`docs/presentation.md`](docs/presentation.md) | The live presentation: timed outline, talking points with ADR links, demo script and likely code-review questions. |
 | [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) | How issues are written and tracked. |
 | [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md) | Triage labels and their meaning. |
 | [`docs/agents/domain.md`](docs/agents/domain.md) | Where domain vocabulary and decisions live; ADR format. |
