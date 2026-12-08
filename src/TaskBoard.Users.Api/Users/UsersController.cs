@@ -1,7 +1,12 @@
+using System.Security.Claims;
+
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 using TaskBoard.Api.Shared.Results;
 using TaskBoard.Application.Users;
+using TaskBoard.Application.Users.GetCurrentUser;
 using TaskBoard.Application.Users.SignUp;
 
 namespace TaskBoard.Users.Api.Users;
@@ -30,6 +35,23 @@ public sealed class UsersController : ControllerBase
         return result.ToActionResult(this, user => Created(CurrentUserLocation, user));
     }
 
+    /// <summary>The authenticated user (authorized, ADR-0004). The id comes only from the token's <c>sub</c>.</summary>
+    [Authorize]
     [HttpGet("me")]
-    public IActionResult GetCurrentUser() => StatusCode(StatusCodes.Status501NotImplemented);
+    [ProducesResponseType<UserView>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetCurrentUser(
+        [FromServices] GetCurrentUserHandler handler, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+
+        if (!Guid.TryParse(User.FindFirstValue(JwtRegisteredClaimNames.Sub), out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await handler.HandleAsync(userId, cancellationToken);
+
+        return result.ToActionResult(this, Ok);
+    }
 }

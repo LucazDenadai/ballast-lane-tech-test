@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
+using TaskBoard.Api.Shared.Authentication;
+
 namespace TaskBoard.Api.Shared;
 
 /// <summary>
@@ -18,6 +20,7 @@ public static class ApiDefaults
 
         builder.Services.AddControllers();
         builder.Services.AddProblemDetails();
+        builder.Services.AddJwtAuthentication();
         builder.Services.AddHealthChecks();
         builder.Services.AddOpenApi();
 
@@ -38,6 +41,9 @@ public static class ApiDefaults
 
         // Public on purpose (ADR-0004): used by Docker Compose health checks and monitoring.
         app.MapHealthChecks(HealthPath);
+
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapControllers();
 
         return app;
