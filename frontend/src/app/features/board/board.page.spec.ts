@@ -224,4 +224,17 @@ describe('BoardPage', () => {
       duration: 5000,
     });
   });
+
+  it('lets cards be dragged between the side-by-side columns, but not in tab mode', async () => {
+    const wide = (await render()).element;
+    expect(
+      wide.querySelector('.columns[cdkdroplistgroup], .columns.cdk-drop-list-group'),
+    ).toBeDefined();
+    expect(wide.querySelector('.cdk-drag-disabled')).toBeNull();
+    expect(wide.querySelector('.cdk-drag')).not.toBeNull();
+
+    TestBed.resetTestingModule();
+    const narrow = (await render({ narrow: true })).element;
+    expect(narrow.querySelector('.cdk-drag-disabled')).not.toBeNull();
+  });
 });
