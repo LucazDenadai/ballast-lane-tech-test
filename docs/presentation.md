@@ -81,7 +81,7 @@ What to say:
 5. **Edit:** the pencil icon. Change the description and save.
 6. **Move:** with the status selector (the keyboard path), then by **dragging** a card to another column. Reload to show both moves were saved.
 7. **Delete:** the bin icon. *Cancel* changes nothing; *Delete* removes the card.
-8. **Extras (optional):**
+8. **Extras (only if ahead of time):**
    - Dark-mode toggle in the toolbar.
    - Devtools at 375 px: tabs instead of columns, no horizontal scroll.
    - The console stays empty.
@@ -94,9 +94,10 @@ In a terminal at the repo root (Git Bash, macOS or Linux):
 # 1. Without a token: 401
 curl -si http://localhost:5102/tasks -w '\n'
 
-# 2. Log in as the demo user and keep the token
+# 2. Log in as the demo user and keep the token (a JSON error on the echo line means the login failed)
 TOKEN=$(curl -s http://localhost:5101/auth/login -H 'Content-Type: application/json' \
   -d '{"email":"demo@taskboard.dev","password":"Kanban#Board2026"}' | sed -E 's/.*"token":"([^"]+)".*/\1/')
+echo "token: ${TOKEN:0:20}..."
 
 # 3. With the token: 200 and the demo user's tasks
 curl -s http://localhost:5102/tasks -H "Authorization: Bearer $TOKEN" -w '\n'
@@ -107,11 +108,13 @@ curl -s http://localhost:5102/tasks -H "Authorization: Bearer $TOKEN" -H 'Conten
 
 # 5. Ownership: a second user cannot see the demo user's task (404, not 403)
 TASK_ID=$(curl -s http://localhost:5102/tasks -H "Authorization: Bearer $TOKEN" | sed -E 's/^\[\{"id":"([^"]+)".*/\1/')
+[ "$TASK_ID" != "[]" ] || echo "The demo user has no tasks: create one first."
 curl -s http://localhost:5101/users -H 'Content-Type: application/json' \
   -d '{"name":"Panel Reviewer","email":"panel@example.com","password":"Second#Account2026"}' -o /dev/null -w 'sign-up: %{http_code}\n'
 OTHER=$(curl -s http://localhost:5101/auth/login -H 'Content-Type: application/json' \
   -d '{"email":"panel@example.com","password":"Second#Account2026"}' | sed -E 's/.*"token":"([^"]+)".*/\1/')
-curl -si http://localhost:5102/tasks/$TASK_ID -H "Authorization: Bearer $OTHER" -w '\n'
+echo "other token: ${OTHER:0:20}..."
+curl -gsi "http://localhost:5102/tasks/$TASK_ID" -H "Authorization: Bearer $OTHER" -w '\n'
 ```
 
 Say: the 401 comes from `[Authorize]`; the owner id is read from the token's claims; every repository query filters by owner, so step 5 is a **404**, the same as a task that does not exist. Running step 5 a second time gives `sign-up: 409`, because the email is taken; the login and the 404 still work.
@@ -144,7 +147,7 @@ Follow [genai.md](genai.md):
 | How do you stop users reading others' tasks? | The owner id comes from the token; every query filters by it; other users' tasks are a 404 | `TaskRepository.cs`, `TasksController.cs` |
 | Why is the JWT in `sessionStorage`? | Mandatory scope, simplest safe option: short-lived token, no refresh token yet. Refresh tokens in an `HttpOnly` cookie are designed (ADR-0004) and planned as optional OPT-09 (#18) | [ADR-0004](adr/0004-authentication.md) |
 | Why `Result<T>` and not exceptions? | Expected outcomes are data; exceptions stay for bugs and become a generic 500 with the detail in the log | `Result.cs`, `ResultExtensions.cs` |
-| How are passwords stored? | ASP.NET Core Identity's PBKDF2 hasher; policy of 12–128 characters, upper, lower, digit, not the email, not a common password; login answers the same, in the same time, for unknown emails | `PasswordPolicy.cs`, `LoginHandler.cs` |
+| How are passwords stored? | ASP.NET Core Identity's PBKDF2 hasher; policy of 12–128 characters, upper, lower, digit, symbol, not the email name, not a common password; login answers the same, in the same time, for unknown emails | `PasswordPolicy.cs`, `LoginHandler.cs` |
 | What if two sign-ups use the same email at once? | The unique index decides; the losing insert becomes a 409 | `UserRepository.cs`, ADR-0003 |
 | Why not optimistic delete? | Moving must feel instant and can roll back; a delete that "un-happens" is worse than a short wait | `tasks.store.ts` |
 | What would you do next? | Refresh tokens (#18), CI with a frontend job, end-to-end browser tests (OPT-05), OWASP/ZAP checks (#46) | Open issues |
@@ -157,6 +160,6 @@ docker compose up --build        # wait for "frontend ... Started"
 ```
 
 Then run section 4 end to end: the browser part and the `curl` block. Expected:
-- `curl` step 1: 401. Step 3: 7 tasks. Step 4: a 400 naming `title`, `status` and `dueDate`. Step 5: `sign-up: 201`, then a 404.
+- `curl` step 1: 401. Step 3: the 7 seeded tasks (the browser demo creates and deletes as another user, so the count is unchanged). Step 4: a 400 naming `title`, `status` and `dueDate`. Step 5: `sign-up: 201`, then a 404.
 - The browser console stays empty throughout.
 - Afterwards: `docker compose down -v`.
