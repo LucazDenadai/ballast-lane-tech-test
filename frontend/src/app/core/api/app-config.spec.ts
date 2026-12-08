@@ -16,4 +16,14 @@ describe('loadAppConfig', () => {
       'config.json could not be loaded (404)',
     );
   });
+
+  it('fails when an API base URL is missing', async () => {
+    const fetchConfig = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ usersApiUrl: 'http://users' })));
+
+    await expect(loadAppConfig(fetchConfig)).rejects.toThrow(
+      'config.json must set usersApiUrl and tasksApiUrl',
+    );
+  });
 });
