@@ -27,5 +27,7 @@ public sealed class TaskRepository(TaskBoardDbContext db) : ITaskRepository
     /// <summary>The task is tracked since <see cref="FindAsync"/>, so saving writes only the changed columns.</summary>
     public Task UpdateAsync(TaskItem task, CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
 
-    public Task<bool> DeleteAsync(Guid id, Guid ownerId, CancellationToken cancellationToken) => Task.FromResult(false);
+    /// <summary>One <c>DELETE ... WHERE id AND owner_id</c>: no read first, and no way to touch someone else's task.</summary>
+    public async Task<bool> DeleteAsync(Guid id, Guid ownerId, CancellationToken cancellationToken) =>
+        await db.Tasks.Where(task => task.Id == id && task.OwnerId == ownerId).ExecuteDeleteAsync(cancellationToken) > 0;
 }
