@@ -61,4 +61,17 @@ describe('form errors', () => {
     expect(document.activeElement).toBe(host.querySelector('[formControlName="password"]'));
     host.remove();
   });
+
+  it('leaves focus alone when the form is valid', () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    outside.focus();
+    const host = document.createElement('div');
+    host.innerHTML = '<input formControlName="email">';
+
+    focusFirstInvalid(form(), host);
+
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
+  });
 });

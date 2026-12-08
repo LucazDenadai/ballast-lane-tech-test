@@ -43,7 +43,7 @@ frontend/src/app/
     auth/          LoginPage, SignUpPage, PasswordChecklistComponent
     board/         BoardPage, BoardColumnComponent, TaskCardComponent, TaskFormDialogComponent,
                    TasksStore (signals), TasksApiService
-  shared/        reusable presentational pieces (confirm dialog, empty state, error banner)
+  shared/        reusable presentational pieces (confirm dialog) and form helpers (form-errors)
 ```
 
 - **Pages** (routed, smart) talk to stores/services. **Components** below them are presentational: `input()` / `output()` only, `OnPush`.
