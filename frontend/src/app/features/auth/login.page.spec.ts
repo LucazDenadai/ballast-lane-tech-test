@@ -61,7 +61,10 @@ describe('LoginPage', () => {
   it('shows the generic message from the API when the credentials are wrong', async () => {
     const { element, type, submit } = await render();
     auth.login.mockRejectedValue(
-      new HttpErrorResponse({ status: 401, error: { detail: 'The email or password is incorrect.' } }),
+      new HttpErrorResponse({
+        status: 401,
+        error: { detail: 'The email or password is incorrect.' },
+      }),
     );
     type('email', 'demo@taskboard.dev');
     type('password', 'wrong');
