@@ -28,6 +28,15 @@ describe('task model', () => {
     ]);
   });
 
+  it('compares creation dates as instants, whatever their string format', () => {
+    const tasks = [
+      task({ id: 'later', createdAt: '2026-12-02T10:00:00.5+00:00' }),
+      task({ id: 'earlier', createdAt: '2026-12-02T10:00:00Z' }),
+    ];
+
+    expect([...tasks].sort(byBoardOrder).map((t) => t.id)).toEqual(['earlier', 'later']);
+  });
+
   it('marks a task overdue when it is due before today and not done (OPT-08)', () => {
     const today = '2026-12-08';
 

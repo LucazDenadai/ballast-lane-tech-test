@@ -84,4 +84,45 @@ describe('TasksStore', () => {
 
     expect(columnIds()).toEqual([['a'], [], []]);
   });
+
+  it('does not call the API when the status does not change', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+
+    await store.move(store.tasks()[0], 'ToDo');
+
+    expect(api.update).not.toHaveBeenCalled();
+  });
+
+  it('keeps the latest move when an earlier move of the same task fails or answers late', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    let failFirst!: (error: unknown) => void;
+    let answerSecond!: (saved: Task) => void;
+    api.update
+      .mockReturnValueOnce(new Promise((_, reject) => (failFirst = reject)))
+      .mockReturnValueOnce(new Promise((resolve) => (answerSecond = resolve)));
+
+    const first = store.move(store.tasks()[0], 'InProgress');
+    const second = store.move(store.tasks()[0], 'Done');
+    failFirst(new HttpErrorResponse({ status: 500 }));
+    await expect(first).rejects.toThrow();
+    expect(columnIds()).toEqual([[], [], ['a']]);
+    answerSecond(task('a', 'Done'));
+    await second;
+
+    expect(columnIds()).toEqual([[], [], ['a']]);
+  });
+
+  it('removes a task the API no longer has (404) instead of putting it back', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    api.update.mockRejectedValue(
+      new HttpErrorResponse({ status: 404, error: { detail: 'Task not found.' } }),
+    );
+
+    await expect(store.move(store.tasks()[0], 'Done')).rejects.toThrow('Task not found.');
+
+    expect(store.tasks()).toEqual([]);
+  });
 });
