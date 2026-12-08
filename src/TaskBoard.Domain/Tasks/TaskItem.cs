@@ -65,7 +65,13 @@ public sealed class TaskItem
     /// <summary>Replaces the editable fields, keeping the invariants, and refreshes <see cref="UpdatedAt"/>.</summary>
     public void Update(string title, string? description, TaskItemStatus status, DateOnly? dueDate, DateTimeOffset now)
     {
-        _ = (title, description, status, dueDate, now, Title);
+        Guard(title, description, status);
+
+        Title = title.Trim();
+        Description = Normalize(description);
+        Status = status;
+        DueDate = dueDate;
+        UpdatedAt = now;
     }
 
     private static void Guard(string title, string? description, TaskItemStatus status)
