@@ -7,6 +7,7 @@ import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
+import { BoardColumnComponent } from './board-column.component';
 import { BoardPage } from './board.page';
 import { STATUSES, Task } from './task.model';
 import {
@@ -239,5 +240,25 @@ describe('BoardPage', () => {
     TestBed.resetTestingModule();
     const narrow = (await render({ narrow: true })).element;
     expect(narrow.querySelector('.cdk-drag-disabled')).not.toBeNull();
+  });
+
+  it('shows the error when the API rejects a dropped card, and the card stays where it was', async () => {
+    store.move.mockRejectedValue(new Error('Something went wrong. Please try again.'));
+    const { fixture } = await render();
+    const done = fixture.debugElement
+      .queryAll(By.directive(BoardColumnComponent))
+      .find((column) => column.componentInstance.status() === 'Done')!;
+
+    (done.componentInstance as unknown as { dropped: (e: unknown) => void }).dropped({
+      item: { data: task },
+      previousContainer: { data: 'ToDo' },
+      container: { data: 'Done' },
+    });
+    await fixture.whenStable();
+
+    expect(store.move).toHaveBeenCalledWith(task, 'Done');
+    expect(snackBar.open).toHaveBeenCalledWith('Something went wrong. Please try again.', 'Close', {
+      duration: 5000,
+    });
   });
 });

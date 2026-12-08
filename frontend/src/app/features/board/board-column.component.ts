@@ -48,7 +48,8 @@ export interface TaskMove {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      /* An empty column must still be a drop target. */
+      /* Fills the column (the page stretches it); an empty column is still a drop target. */
+      flex: 1;
       min-height: 96px;
     }
     .empty {
