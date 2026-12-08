@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -25,6 +25,7 @@ import { AuthService } from '../../core/auth/auth.service';
 export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
@@ -36,6 +37,14 @@ export class LoginPage {
   protected async submit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      // Take keyboard and screen-reader users to the first message to fix.
+      // The form model, not the DOM's ng-invalid classes, which lag until the next change detection.
+      const firstInvalid = Object.entries(this.form.controls).find(
+        ([, control]) => control.invalid,
+      )?.[0];
+      this.host.nativeElement
+        .querySelector<HTMLInputElement>(`[formControlName="${firstInvalid}"]`)
+        ?.focus();
       return;
     }
     this.submitting.set(true);
