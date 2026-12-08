@@ -1,4 +1,4 @@
-import { byBoardOrder, isOverdue, Task } from './task.model';
+import { byBoardOrder, dueLabel, isOverdue, Task } from './task.model';
 
 const task = (overrides: Partial<Task>): Task => ({
   id: 'id',
@@ -44,5 +44,16 @@ describe('task model', () => {
     expect(isOverdue(task({ dueDate: '2026-12-08' }), today)).toBe(false);
     expect(isOverdue(task({ dueDate: '2026-12-07', status: 'Done' }), today)).toBe(false);
     expect(isOverdue(task({ dueDate: null }), today)).toBe(false);
+  });
+
+  it('names a due date of today or tomorrow, across month and year ends (OPT-10)', () => {
+    expect(dueLabel(task({ dueDate: '2026-12-08' }), '2026-12-08')).toBe('Due today');
+    expect(dueLabel(task({ dueDate: '2026-12-09' }), '2026-12-08')).toBe('Due tomorrow');
+    expect(dueLabel(task({ dueDate: '2027-01-01' }), '2026-12-31')).toBe('Due tomorrow');
+    expect(dueLabel(task({ dueDate: '2026-03-01' }), '2026-02-28')).toBe('Due tomorrow');
+    expect(dueLabel(task({ dueDate: '2026-12-10' }), '2026-12-08')).toBeNull();
+    expect(dueLabel(task({ dueDate: '2026-12-07' }), '2026-12-08')).toBeNull();
+    expect(dueLabel(task({ dueDate: '2026-12-08', status: 'Done' }), '2026-12-08')).toBeNull();
+    expect(dueLabel(task({ dueDate: null }), '2026-12-08')).toBeNull();
   });
 });

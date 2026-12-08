@@ -5,7 +5,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
-import { isOverdue, STATUSES, Task, TaskStatus } from './task.model';
+import { dueLabel, isOverdue, STATUSES, Task, TaskStatus } from './task.model';
 
 /** One task on the board. Presentational: the status selector only emits; the page decides (ADR-0005). */
 @Component({
@@ -47,10 +47,14 @@ import { isOverdue, STATUSES, Task, TaskStatus } from './task.model';
         }
         @if (task().dueDate) {
           <p class="meta">
-            <span class="due">
+            <span class="due" [class.soon]="dueSoon()">
               <mat-icon aria-hidden="true">event</mat-icon>
-              <span class="visually-hidden">Due</span>
-              {{ task().dueDate | date: 'mediumDate' }}
+              @if (dueSoon(); as label) {
+                {{ label }}
+              } @else {
+                <span class="visually-hidden">Due</span>
+                {{ task().dueDate | date: 'mediumDate' }}
+              }
             </span>
             @if (overdue()) {
               <span class="overdue">Overdue</span>
@@ -125,6 +129,10 @@ import { isOverdue, STATUSES, Task, TaskStatus } from './task.model';
       align-items: center;
       gap: 4px;
     }
+    .due.soon {
+      color: var(--mat-sys-primary);
+      font-weight: 600;
+    }
     .due mat-icon {
       font-size: 18px;
       width: 18px;
@@ -162,4 +170,5 @@ export class TaskCardComponent {
 
   protected readonly statuses = STATUSES;
   protected readonly overdue = computed(() => isOverdue(this.task(), this.today()));
+  protected readonly dueSoon = computed(() => dueLabel(this.task(), this.today()));
 }

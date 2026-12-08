@@ -39,4 +39,13 @@ describe('App', () => {
     element.querySelector<HTMLButtonElement>('button')!.click();
     expect(auth.logout).toHaveBeenCalled();
   });
+
+  it('brands the toolbar with a decorative app icon (OPT-10)', async () => {
+    const element = await render();
+
+    const icon = element.querySelector('mat-toolbar mat-icon');
+    expect(icon).not.toBeNull();
+    expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    expect(element.querySelector('mat-toolbar.brand')).not.toBeNull();
+  });
 });

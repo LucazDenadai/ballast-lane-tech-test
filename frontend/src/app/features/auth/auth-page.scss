@@ -1,7 +1,13 @@
 // Shared by the login and sign-up pages: one centered card that fits a 375px screen.
 .auth-card {
   max-width: 400px;
-  margin: 32px auto;
+  margin: 48px auto 32px;
+  border-top: 4px solid var(--mat-sys-primary);
+  box-shadow: var(--mat-sys-level1);
+}
+
+.welcome {
+  margin-top: 4px;
 }
 
 h1 {

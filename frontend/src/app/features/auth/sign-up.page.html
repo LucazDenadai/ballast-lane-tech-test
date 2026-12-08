@@ -1,6 +1,10 @@
 <mat-card class="auth-card" appearance="outlined">
   <mat-card-header>
     <mat-card-title><h1>Sign up</h1></mat-card-title>
+    <mat-card-subtitle class="welcome"
+      >Create your Task Board account and keep every task on one board: to do, in progress,
+      done.</mat-card-subtitle
+    >
   </mat-card-header>
   <mat-card-content>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
