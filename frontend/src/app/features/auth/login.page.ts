@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { toApiError } from '../../core/api/api-error';
+import { focusFirstInvalid } from '../../shared/form-errors';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
@@ -40,13 +41,7 @@ export class LoginPage {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       // Take keyboard and screen-reader users to the first message to fix.
-      // The form model, not the DOM's ng-invalid classes, which lag until the next change detection.
-      const firstInvalid = Object.entries(this.form.controls).find(
-        ([, control]) => control.invalid,
-      )?.[0];
-      this.host.nativeElement
-        .querySelector<HTMLInputElement>(`[formControlName="${firstInvalid}"]`)
-        ?.focus();
+      focusFirstInvalid(this.form, this.host.nativeElement);
       return;
     }
     this.submitting.set(true);
