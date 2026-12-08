@@ -1,11 +1,14 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/TaskBoard.Api.Shared/TaskBoard.Api.Shared.csproj" />
     <Project Path="src/TaskBoard.Application/TaskBoard.Application.csproj" />
     <Project Path="src/TaskBoard.Domain/TaskBoard.Domain.csproj" />
     <Project Path="src/TaskBoard.Infrastructure/TaskBoard.Infrastructure.csproj" />
     <Project Path="src/TaskBoard.Migrator/TaskBoard.Migrator.csproj" />
+    <Project Path="src/TaskBoard.Users.Api/TaskBoard.Users.Api.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TaskBoard.ArchitectureTests/TaskBoard.ArchitectureTests.csproj" />
+    <Project Path="tests/TaskBoard.Users.Api.Tests/TaskBoard.Users.Api.Tests.csproj" />
   </Folder>
 </Solution>
