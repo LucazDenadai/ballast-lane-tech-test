@@ -21,6 +21,8 @@
           <div class="tab-body">
             <h2 class="visually-hidden">{{ column.title }}</h2>
             <app-board-column
+              [status]="column.status"
+              [dragDisabled]="true"
               [tasks]="column.tasks"
               [today]="today"
               (move)="move($event.task, $event.status)"
@@ -32,13 +34,14 @@
       }
     </mat-tab-group>
   } @else {
-    <div class="columns">
+    <div class="columns" cdkDropListGroup>
       @for (column of store.columns(); track column.status) {
         <section class="column" [attr.data-status]="column.status" [attr.aria-label]="column.title">
           <h2>
             {{ column.title }} <span class="count">{{ column.tasks.length }}</span>
           </h2>
           <app-board-column
+            [status]="column.status"
             [tasks]="column.tasks"
             [today]="today"
             (move)="move($event.task, $event.status)"

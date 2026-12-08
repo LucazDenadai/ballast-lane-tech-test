@@ -1,10 +1,13 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
+import { BoardColumnComponent } from './board-column.component';
 import { BoardPage } from './board.page';
 import { STATUSES, Task } from './task.model';
 import {
@@ -220,6 +223,40 @@ describe('BoardPage', () => {
 
     await confirmDeleteOfTaskA(true);
 
+    expect(snackBar.open).toHaveBeenCalledWith('Something went wrong. Please try again.', 'Close', {
+      duration: 5000,
+    });
+  });
+
+  it('lets cards be dragged between the side-by-side columns, but not in tab mode', async () => {
+    const { fixture, element: wide } = await render();
+    // The columns must share one drop list group, or cards cannot cross between them.
+    expect(
+      fixture.debugElement.query(By.directive(CdkDropListGroup))?.nativeElement.classList,
+    ).toContain('columns');
+    expect(wide.querySelector('.cdk-drag-disabled')).toBeNull();
+    expect(wide.querySelector('.cdk-drag')).not.toBeNull();
+
+    TestBed.resetTestingModule();
+    const narrow = (await render({ narrow: true })).element;
+    expect(narrow.querySelector('.cdk-drag-disabled')).not.toBeNull();
+  });
+
+  it('shows the error when the API rejects a dropped card, and the card stays where it was', async () => {
+    store.move.mockRejectedValue(new Error('Something went wrong. Please try again.'));
+    const { fixture } = await render();
+    const done = fixture.debugElement
+      .queryAll(By.directive(BoardColumnComponent))
+      .find((column) => column.componentInstance.status() === 'Done')!;
+
+    (done.componentInstance as unknown as { dropped: (e: unknown) => void }).dropped({
+      item: { data: task },
+      previousContainer: { data: 'ToDo' },
+      container: { data: 'Done' },
+    });
+    await fixture.whenStable();
+
+    expect(store.move).toHaveBeenCalledWith(task, 'Done');
     expect(snackBar.open).toHaveBeenCalledWith('Something went wrong. Please try again.', 'Close', {
       duration: 5000,
     });
