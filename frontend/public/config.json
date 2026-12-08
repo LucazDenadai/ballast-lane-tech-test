@@ -1,0 +1,4 @@
+{
+  "usersApiUrl": "http://localhost:5101",
+  "tasksApiUrl": "http://localhost:5102"
+}
