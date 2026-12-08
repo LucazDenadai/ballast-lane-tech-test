@@ -11,6 +11,10 @@ Every pull request runs both checks; a High or Critical finding fails the build 
 | `dotnet list package --vulnerable --include-transitive` | No vulnerable packages |
 | `npm audit --audit-level=high` | 0 high/critical; 7 moderate, all in dev-only lint tooling (`typescript-eslint`), not shipped to the browser |
 
+## Static analysis (SonarQube Cloud)
+
+Every pull request is analysed by [SonarQube Cloud](https://sonarcloud.io/project/overview?id=LucazDenadai_ballast-lane-tech-test): bugs, code smells, security hotspots and the test coverage of both stacks. A failed quality gate fails the CI job (#113).
+
 ## OWASP ZAP baseline scan
 
 Passive scan (`zap-baseline.py`, image `ghcr.io/zaproxy/zaproxy:stable`) against the Docker Compose stack:
