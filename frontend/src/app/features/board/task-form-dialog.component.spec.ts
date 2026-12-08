@@ -15,11 +15,12 @@ const existing: Task = {
 };
 
 describe('TaskFormDialogComponent', () => {
-  const dialogRef = { close: vi.fn() };
+  const dialogRef = { close: vi.fn(), disableClose: false };
   const save = vi.fn();
 
   async function render(task: Task | null) {
     vi.clearAllMocks();
+    dialogRef.disableClose = false;
     const data: TaskFormDialogData = { task, today: '2026-12-08', save };
     await TestBed.configureTestingModule({
       imports: [TaskFormDialogComponent],
@@ -46,7 +47,7 @@ describe('TaskFormDialogComponent', () => {
     return { element, field, type, submit, errorFor };
   }
 
-  it('creates: titled "New task", saves the trimmed values and closes with true', async () => {
+  it('creates: titled "New task", saves the trimmed values and closes as saved', async () => {
     const { element, type, submit } = await render(null);
     save.mockResolvedValue(undefined);
     type('title', '  Write tests  ');
@@ -61,7 +62,7 @@ describe('TaskFormDialogComponent', () => {
       status: 'ToDo',
       dueDate: '2026-12-10',
     });
-    expect(dialogRef.close).toHaveBeenCalledWith(true);
+    expect(dialogRef.close).toHaveBeenCalledWith('saved');
   });
 
   it('shows field errors and does not save an empty title, a long description or a past due date', async () => {
@@ -121,5 +122,37 @@ describe('TaskFormDialogComponent', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain(
       'The server cannot be reached.',
     );
+  });
+
+  it('cannot be closed while saving', async () => {
+    const { element, type } = await render(null);
+    let finish!: () => void;
+    save.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+    type('title', 'Valid');
+
+    element.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await Promise.resolve();
+
+    expect(dialogRef.disableClose).toBe(true);
+    finish();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(dialogRef.disableClose).toBe(false);
+  });
+
+  it('closes as "gone" when the task no longer exists (404)', async () => {
+    const { type, submit } = await render(existing);
+    save.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
+    type('title', 'Renamed');
+
+    await submit();
+
+    expect(dialogRef.close).toHaveBeenCalledWith('gone');
+  });
+
+  it('marks the title as required and caps the due date year', async () => {
+    const { field } = await render(null);
+
+    expect(field('title').required).toBe(true);
+    expect(field('dueDate').getAttribute('max')).toBe('9999-12-31');
   });
 });

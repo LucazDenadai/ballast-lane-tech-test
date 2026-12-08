@@ -132,7 +132,7 @@ describe('BoardPage', () => {
 
   it('opens the empty task dialog from "New task" and confirms a creation', async () => {
     const { element } = await render();
-    dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+    dialog.open.mockReturnValue({ afterClosed: () => of('saved') });
 
     const newTask = element.querySelector<HTMLButtonElement>('button.new-task')!;
     expect(newTask.querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe('true');
@@ -144,6 +144,7 @@ describe('BoardPage', () => {
     await data.save({ title: 'T', description: null, status: 'ToDo', dueDate: null });
     expect(store.create).toHaveBeenCalled();
     expect(snackBar.open).toHaveBeenCalledWith('Task created.', 'Close', { duration: 3000 });
+    expect(document.activeElement).toBe(newTask);
   });
 
   it('opens the dialog with the task when a card asks to edit it', async () => {
@@ -162,5 +163,16 @@ describe('BoardPage', () => {
       dueDate: null,
     });
     expect(snackBar.open).not.toHaveBeenCalled();
+  });
+
+  it('says so when the edited task no longer exists', async () => {
+    const { element } = await render();
+    dialog.open.mockReturnValue({ afterClosed: () => of('gone') });
+
+    element.querySelector<HTMLButtonElement>('button[aria-label="Edit Task a"]')!.click();
+
+    expect(snackBar.open).toHaveBeenCalledWith('This task no longer exists.', 'Close', {
+      duration: 5000,
+    });
   });
 });
