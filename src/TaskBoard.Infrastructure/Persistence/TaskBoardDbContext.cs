@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
+using TaskBoard.Domain.Tasks;
 using TaskBoard.Domain.Users;
 
 namespace TaskBoard.Infrastructure.Persistence;
@@ -8,6 +9,8 @@ namespace TaskBoard.Infrastructure.Persistence;
 public sealed class TaskBoardDbContext(DbContextOptions<TaskBoardDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+
+    public DbSet<TaskItem> Tasks => Set<TaskItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TaskBoardDbContext).Assembly);
