@@ -1,6 +1,7 @@
 <header>
-  <mat-toolbar>
-    <span>Task Board</span>
+  <mat-toolbar class="brand">
+    <mat-icon aria-hidden="true">view_kanban</mat-icon>
+    <span class="app-name">Task Board</span>
     @if (auth.user(); as user) {
       <span class="spacer"></span>
       <span class="user-name" [title]="user.name">{{ user.name }}</span>

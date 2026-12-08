@@ -32,6 +32,19 @@ export function byBoardOrder(a: Task, b: Task): number {
 }
 
 /** OPT-08: due before today and not done. `today` is the user's local date as yyyy-MM-dd. */
+/** "Due today" or "Due tomorrow" for an open task, else null (OPT-10). Dates are yyyy-MM-dd. */
+export function dueLabel(task: Task, today: string): 'Due today' | 'Due tomorrow' | null {
+  if (task.status === 'Done' || task.dueDate === null) {
+    return null;
+  }
+  if (task.dueDate === today) {
+    return 'Due today';
+  }
+  const tomorrow = new Date(`${today}T00:00:00Z`);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  return task.dueDate === tomorrow.toISOString().slice(0, 10) ? 'Due tomorrow' : null;
+}
+
 export function isOverdue(task: Task, today: string): boolean {
   return task.status !== 'Done' && task.dueDate !== null && task.dueDate < today;
 }
