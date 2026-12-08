@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace TaskBoard.Users.Api.Tests.OpenApi;
@@ -52,9 +53,24 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory) : ICla
     [Theory]
     [InlineData("/openapi/v1.json")]
     [InlineData("/swagger/index.html")]
-    public async Task OpenApiAndSwaggerUi_WhenNotEnabled_AreNotFound(string path)
+    public async Task OpenApiAndSwaggerUi_WhenDisabled_AreNotFound(string path)
     {
         using var client = CreateClient(enabled: false);
+
+        using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData("/openapi/v1.json")]
+    [InlineData("/swagger/index.html")]
+    public async Task OpenApiAndSwaggerUi_InProductionWithoutTheSetting_AreNotFound(string path)
+    {
+        // Production reads no appsettings.Development.json, so nothing turns it on: the default must be off.
+        using var client = factory.WithWebHostBuilder(host => host
+            .UseEnvironment("Production")
+            .UseSetting("Jwt:SigningKey", "production-test-signing-key-at-least-256-bits-long")).CreateClient();
 
         using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
 

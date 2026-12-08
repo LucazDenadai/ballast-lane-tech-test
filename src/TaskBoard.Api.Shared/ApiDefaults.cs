@@ -21,6 +21,9 @@ public static class ApiDefaults
     private const string OpenApiEnabledKey = "OpenApi:Enabled";
     private const string BearerScheme = "Bearer";
 
+    /// <summary>Where <c>MapOpenApi</c> serves the document by default; Swagger UI reads it from there.</summary>
+    private const string OpenApiDocumentPath = "/openapi/v1.json";
+
     public static WebApplicationBuilder AddApiDefaults(this WebApplicationBuilder builder, bool allowCredentials = false)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -78,8 +81,8 @@ public static class ApiDefaults
         // Off unless configured (ADR-0007): on in Development and the Docker demo, never by default.
         if (app.Configuration.GetValue<bool>(OpenApiEnabledKey))
         {
-            app.MapOpenApi();
-            app.UseSwaggerUI(ui => ui.SwaggerEndpoint("/openapi/v1.json", app.Environment.ApplicationName));
+            app.MapOpenApi(OpenApiDocumentPath);
+            app.UseSwaggerUI(ui => ui.SwaggerEndpoint(OpenApiDocumentPath, app.Environment.ApplicationName));
         }
 
         // Public on purpose (ADR-0004): used by Docker Compose health checks and monitoring.
