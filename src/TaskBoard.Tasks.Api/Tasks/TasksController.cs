@@ -53,7 +53,7 @@ public sealed class TasksController : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Create(
-        CreateTaskRequest request, [FromServices] CreateTaskHandler handler, CancellationToken cancellationToken)
+        TaskRequest request, [FromServices] CreateTaskHandler handler, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(handler);
@@ -68,4 +68,7 @@ public sealed class TasksController : ControllerBase
 
         return result.ToActionResult(this, task => Created($"/tasks/{task.Id}", task));
     }
+
+    [HttpPut("{id:guid}")]
+    public IActionResult Update(Guid id, TaskRequest request) => StatusCode(StatusCodes.Status501NotImplemented);
 }
