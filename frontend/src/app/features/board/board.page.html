@@ -9,10 +9,11 @@
       <button mat-button type="button" (click)="store.load()">Try again</button>
     </div>
   } @else if (narrow()) {
-    <mat-tab-group mat-stretch-tabs>
+    <mat-tab-group class="board-tabs">
       @for (column of store.columns(); track column.status) {
         <mat-tab [label]="column.title + ' (' + column.tasks.length + ')'">
           <div class="tab-body">
+            <h2 class="visually-hidden">{{ column.title }}</h2>
             <app-board-column
               [tasks]="column.tasks"
               [today]="today"

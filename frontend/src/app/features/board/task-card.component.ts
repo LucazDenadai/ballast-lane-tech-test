@@ -31,7 +31,11 @@ import { isOverdue, STATUSES, Task, TaskStatus } from './task.model';
         }
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="status">
           <mat-label>Status</mat-label>
-          <mat-select [value]="task().status" (selectionChange)="statusChange.emit($event.value)">
+          <mat-select
+            [value]="task().status"
+            [aria-label]="'Status of ' + task().title"
+            (selectionChange)="statusChange.emit($event.value)"
+          >
             @for (option of statuses; track option.status) {
               <mat-option [value]="option.status">{{ option.title }}</mat-option>
             }

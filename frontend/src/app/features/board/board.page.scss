@@ -64,8 +64,11 @@ h2 {
   padding: 16px 0;
 }
 
-// Three tabs must fit a 375px screen without pagination arrows: drop Material's 90px minimum and wide padding.
-mat-tab-group ::ng-deep .mdc-tab {
-  min-width: 0;
-  padding: 0 8px;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
