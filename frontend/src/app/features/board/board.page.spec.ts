@@ -7,7 +7,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
 import { BoardPage } from './board.page';
 import { STATUSES, Task } from './task.model';
-import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component';
+import {
+  CONFIRM_DIALOG_MESSAGE_ID,
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '../../shared/confirm-dialog.component';
 import { TaskFormDialogComponent, TaskFormDialogData } from './task-form-dialog.component';
 import { TasksStore } from './tasks.store';
 
@@ -194,7 +198,10 @@ describe('BoardPage', () => {
 
     await confirmDeleteOfTaskA(true);
 
-    expect(dialog.open).toHaveBeenCalledWith(ConfirmDialogComponent, expect.anything());
+    expect(dialog.open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      expect.objectContaining({ role: 'alertdialog', ariaDescribedBy: CONFIRM_DIALOG_MESSAGE_ID }),
+    );
     const data = dialog.open.mock.calls[0][1].data as ConfirmDialogData;
     expect(data.message).toContain('Task a');
     expect(store.delete).toHaveBeenCalledWith('a');

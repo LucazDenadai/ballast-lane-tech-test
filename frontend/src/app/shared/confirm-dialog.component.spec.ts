@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog.component';
+import {
+  CONFIRM_DIALOG_MESSAGE_ID,
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from './confirm-dialog.component';
 
 describe('ConfirmDialogComponent', () => {
   const dialogRef = { close: vi.fn() };
@@ -31,7 +35,9 @@ describe('ConfirmDialogComponent', () => {
     const { element, button } = await render();
 
     expect(element.querySelector('h2')?.textContent).toContain('Delete task?');
-    expect(element.textContent).toContain('It cannot be undone.');
+    expect(element.querySelector(`#${CONFIRM_DIALOG_MESSAGE_ID}`)?.textContent).toContain(
+      'It cannot be undone.',
+    );
     button('Delete').click();
 
     expect(dialogRef.close).toHaveBeenCalledWith(true);
