@@ -83,18 +83,23 @@ Note: NIST SP 800-63B advises against composition rules (upper/lower/digit/symbo
 
 A wrong password and an unknown email return the same `401` with the same generic message, so the API does not reveal which emails exist.
 
-### Refresh tokens (OPT-09: designed now, implemented after the mandatory scope)
+### Refresh tokens (OPT-09: implemented in #18)
 
 - Opaque random value (32 bytes, Base64URL). Only its SHA-256 hash is stored in `refresh_tokens` (ADR-0003); lifetime 7 days.
 - Rotation: every `POST /auth/refresh` revokes the presented token and issues a new pair (`replaced_by_id` links them).
 - Reuse detection: presenting an already revoked token revokes every active refresh token of that user (likely theft).
 - `POST /auth/logout` revokes the presented token.
 - Expired and revoked rows are ignored by queries; no cleanup job in this scope.
+- Added during implementation (#101, #102), consistent with the above:
+  - Revoking is one conditional `UPDATE ... WHERE revoked_at IS NULL`, so of two simultaneous refreshes with the same token only one wins; the loser is treated as reuse.
+  - `/auth/refresh` and `/auth/logout` require an `X-TaskBoard-Client` header. A page on another `localhost` port is the same *site*, so `SameSite=Strict` alone would still send the cookie with its form post; the custom header forces a CORS preflight that such a page fails (CSRF).
+  - The SPA keeps a non-secret `taskboard.hasSession` flag in `localStorage` and calls `/auth/refresh` on start only when it is set, so a guest never causes a `401` in the browser console.
+  - CORS with credentials is enabled on the Users API only; the Tasks API uses bearer tokens alone.
 
 ### Frontend credential handling (A-10)
 
-- Mandatory scope: the access token is kept in `sessionStorage` (survives a page reload, cleared when the tab closes) and sent as `Authorization: Bearer`. When it expires (`401`), the user logs in again.
-- With OPT-09: the access token lives in memory only. The refresh token is set by the Users API as an `HttpOnly`, `Secure`, `SameSite=Strict` cookie scoped to `/auth`, so JavaScript can never read it. On page load or on a `401`, the frontend calls `/auth/refresh` to obtain a new access token. (Different `localhost` ports are the same *site*, so `SameSite=Strict` works in development; the Users API enables CORS with credentials for the frontend origin.)
+- Mandatory scope (replaced by OPT-09 in #102): the access token was kept in `sessionStorage` (survives a page reload, cleared when the tab closes) and sent as `Authorization: Bearer`. When it expires (`401`), the user logs in again.
+- With OPT-09 (current): the access token lives in memory only. The refresh token is set by the Users API as an `HttpOnly`, `Secure`, `SameSite=Strict` cookie scoped to `/auth`, so JavaScript can never read it. On page load or on a `401`, the frontend calls `/auth/refresh` to obtain a new access token. (Different `localhost` ports are the same *site*, so `SameSite=Strict` works in development; the Users API enables CORS with credentials for the frontend origin.)
 
 ## Consequences
 
