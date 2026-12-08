@@ -32,6 +32,17 @@ describe('TasksApiService', () => {
     await expect(list).resolves.toEqual([{ id: '1' }]);
   });
 
+  it('creates a task with POST', async () => {
+    const input = { title: 'T', description: null, status: 'ToDo' as const, dueDate: null };
+
+    const create = api.create(input);
+    const request = http.expectOne({ method: 'POST', url: 'http://tasks/tasks' });
+    expect(request.request.body).toEqual(input);
+    request.flush({ id: '7', ...input }, { status: 201, statusText: 'Created' });
+
+    await expect(create).resolves.toMatchObject({ id: '7' });
+  });
+
   it('replaces a task’s editable fields with PUT', async () => {
     const input = { title: 'T', description: null, status: 'Done' as const, dueDate: '2026-12-09' };
 
