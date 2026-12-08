@@ -1,0 +1,128 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { Task } from './task.model';
+import { TasksApiService } from './tasks-api.service';
+import { TasksStore } from './tasks.store';
+
+const task = (id: string, status: Task['status'], dueDate: string | null = null): Task => ({
+  id,
+  title: `Task ${id}`,
+  description: null,
+  status,
+  dueDate,
+  createdAt: '2026-12-01T10:00:00Z',
+  updatedAt: '2026-12-01T10:00:00Z',
+});
+
+describe('TasksStore', () => {
+  const api = { list: vi.fn(), update: vi.fn() };
+  let store: TasksStore;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    TestBed.configureTestingModule({
+      providers: [TasksStore, { provide: TasksApiService, useValue: api }],
+    });
+    store = TestBed.inject(TasksStore);
+  });
+
+  const columnIds = () => store.columns().map((column) => column.tasks.map((t) => t.id));
+
+  it('loads tasks into three sorted columns, with a loading flag meanwhile', async () => {
+    api.list.mockResolvedValue([
+      task('b', 'ToDo'),
+      task('a', 'ToDo', '2026-12-09'),
+      task('c', 'Done'),
+    ]);
+
+    const load = store.load();
+    expect(store.loading()).toBe(true);
+    await load;
+
+    expect(store.loading()).toBe(false);
+    expect(store.columns().map((column) => column.title)).toEqual(['To do', 'In progress', 'Done']);
+    expect(columnIds()).toEqual([['a', 'b'], [], ['c']]);
+  });
+
+  it('keeps the load error to show it', async () => {
+    api.list.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
+
+    await store.load();
+
+    expect(store.error()).toBe('The server cannot be reached. Please try again later.');
+    expect(store.loading()).toBe(false);
+  });
+
+  it('moves a task at once and saves it through the API', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo', '2026-12-09')]);
+    await store.load();
+    let resolveSave!: (saved: Task) => void;
+    api.update.mockReturnValue(new Promise((resolve) => (resolveSave = resolve)));
+
+    const move = store.move(store.tasks()[0], 'InProgress');
+    expect(columnIds()).toEqual([[], ['a'], []]);
+    resolveSave(task('a', 'InProgress', '2026-12-09'));
+    await move;
+
+    expect(api.update).toHaveBeenCalledWith('a', {
+      title: 'Task a',
+      description: null,
+      status: 'InProgress',
+      dueDate: '2026-12-09',
+    });
+    expect(columnIds()).toEqual([[], ['a'], []]);
+  });
+
+  it('puts the task back and rejects with a message when the save fails', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    api.update.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
+
+    await expect(store.move(store.tasks()[0], 'Done')).rejects.toThrow(
+      'Something went wrong. Please try again.',
+    );
+
+    expect(columnIds()).toEqual([['a'], [], []]);
+  });
+
+  it('does not call the API when the status does not change', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+
+    await store.move(store.tasks()[0], 'ToDo');
+
+    expect(api.update).not.toHaveBeenCalled();
+  });
+
+  it('keeps the latest move when an earlier move of the same task fails or answers late', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    let failFirst!: (error: unknown) => void;
+    let answerSecond!: (saved: Task) => void;
+    api.update
+      .mockReturnValueOnce(new Promise((_, reject) => (failFirst = reject)))
+      .mockReturnValueOnce(new Promise((resolve) => (answerSecond = resolve)));
+
+    const first = store.move(store.tasks()[0], 'InProgress');
+    const second = store.move(store.tasks()[0], 'Done');
+    failFirst(new HttpErrorResponse({ status: 500 }));
+    await expect(first).rejects.toThrow();
+    expect(columnIds()).toEqual([[], [], ['a']]);
+    answerSecond(task('a', 'Done'));
+    await second;
+
+    expect(columnIds()).toEqual([[], [], ['a']]);
+  });
+
+  it('removes a task the API no longer has (404) instead of putting it back', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    api.update.mockRejectedValue(
+      new HttpErrorResponse({ status: 404, error: { detail: 'Task not found.' } }),
+    );
+
+    await expect(store.move(store.tasks()[0], 'Done')).rejects.toThrow('Task not found.');
+
+    expect(store.tasks()).toEqual([]);
+  });
+});
