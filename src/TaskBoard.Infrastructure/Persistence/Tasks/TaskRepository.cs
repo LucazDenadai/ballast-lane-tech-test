@@ -5,9 +5,9 @@ namespace TaskBoard.Infrastructure.Persistence.Tasks;
 
 public sealed class TaskRepository(TaskBoardDbContext db) : ITaskRepository
 {
-    public Task AddAsync(TaskItem task, CancellationToken cancellationToken)
+    public async Task AddAsync(TaskItem task, CancellationToken cancellationToken)
     {
-        _ = (db, task, cancellationToken);
-        return Task.CompletedTask;
+        db.Tasks.Add(task);
+        await db.SaveChangesAsync(cancellationToken);
     }
 }
