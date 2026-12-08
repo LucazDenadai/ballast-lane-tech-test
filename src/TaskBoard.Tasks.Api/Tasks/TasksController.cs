@@ -5,6 +5,7 @@ using TaskBoard.Api.Shared.Authentication;
 using TaskBoard.Api.Shared.Results;
 using TaskBoard.Application.Tasks;
 using TaskBoard.Application.Tasks.CreateTask;
+using TaskBoard.Application.Tasks.DeleteTask;
 using TaskBoard.Application.Tasks.GetTask;
 using TaskBoard.Application.Tasks.ListTasks;
 using TaskBoard.Application.Tasks.UpdateTask;
@@ -68,6 +69,24 @@ public sealed class TasksController : ControllerBase
         var result = await handler.HandleAsync(command, cancellationToken);
 
         return result.ToActionResult(this, task => Created($"/tasks/{task.Id}", task));
+    }
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Delete(Guid id, [FromServices] DeleteTaskHandler handler, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+
+        if (User.GetUserId() is not { } ownerId)
+        {
+            return Unauthorized();
+        }
+
+        var result = await handler.HandleAsync(id, ownerId, cancellationToken);
+
+        return result.ToActionResult(this, _ => NoContent());
     }
 
     /// <summary>Edits a task; changing only its status moves it to another column.</summary>

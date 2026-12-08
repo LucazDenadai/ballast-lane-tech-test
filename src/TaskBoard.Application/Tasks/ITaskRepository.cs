@@ -15,4 +15,7 @@ public interface ITaskRepository
 
     /// <summary>Saves the changes made to a task returned by <see cref="FindAsync"/>.</summary>
     Task UpdateAsync(TaskItem task, CancellationToken cancellationToken);
+
+    /// <summary>Deletes the owner's task; <c>false</c> when it does not exist or belongs to someone else.</summary>
+    Task<bool> DeleteAsync(Guid id, Guid ownerId, CancellationToken cancellationToken);
 }
