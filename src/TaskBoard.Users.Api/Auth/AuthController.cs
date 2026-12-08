@@ -22,6 +22,7 @@ public sealed class AuthController : ControllerBase
 
         var result = await handler.HandleAsync(new LoginCommand(request.Email ?? "", request.Password ?? ""), cancellationToken);
 
-        return result.ToActionResult(this, Ok);
+        // The refresh token is not in the body: #101 moves it into an HttpOnly cookie.
+        return result.ToActionResult(this, tokens => Ok(tokens.AccessToken));
     }
 }

@@ -16,7 +16,7 @@ using TaskBoard.Infrastructure.Security;
 
 namespace TaskBoard.Users.Api.Tests.Auth;
 
-/// <summary><c>POST /auth/login</c> with the real password hasher and token service; only the repository is faked.</summary>
+/// <summary><c>POST /auth/login</c> with the real password hasher and token service; only the repositories are faked.</summary>
 public sealed class LoginEndpointTests : IDisposable
 {
     private const string Password = "Kanban#Board2026";
@@ -24,6 +24,7 @@ public sealed class LoginEndpointTests : IDisposable
 
     private readonly User _john = User.Create("john@example.com", "John", new PasswordHasher().Hash(Password), DateTimeOffset.UnixEpoch);
     private readonly IUserRepository _users = Substitute.For<IUserRepository>();
+    private readonly IRefreshTokenRepository _refreshTokens = Substitute.For<IRefreshTokenRepository>();
     private readonly WebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
 
@@ -32,7 +33,7 @@ public sealed class LoginEndpointTests : IDisposable
         _users.FindByEmailAsync("john@example.com", Arg.Any<CancellationToken>()).Returns(_john);
         _users.FindByIdAsync(_john.Id, Arg.Any<CancellationToken>()).Returns(_john);
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddSingleton(_users)));
+            builder.ConfigureTestServices(services => services.AddSingleton(_users).AddSingleton(_refreshTokens)));
         _client = _factory.CreateClient();
     }
 
