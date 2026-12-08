@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -13,6 +14,7 @@ namespace TaskBoard.Api.Shared;
 public static class ApiDefaults
 {
     private const string HealthPath = "/health";
+    private const string CorsOriginsKey = "Cors:AllowedOrigins";
 
     public static WebApplicationBuilder AddApiDefaults(this WebApplicationBuilder builder)
     {
@@ -24,6 +26,11 @@ public static class ApiDefaults
         builder.Services.AddHealthChecks();
         builder.Services.AddOpenApi();
 
+        // The SPA runs on another origin (ADR-0002). Only the configured origins are allowed; none if unset.
+        var allowedOrigins = builder.Configuration.GetSection(CorsOriginsKey).Get<string[]>() ?? [];
+        builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
+            policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+
         return builder;
     }
 
@@ -33,6 +40,7 @@ public static class ApiDefaults
 
         // In every environment: clients get a generic 500 ProblemDetails, the exception goes to the log only (ADR-0002).
         app.UseExceptionHandler();
+        app.UseCors();
 
         if (app.Environment.IsDevelopment())
         {
