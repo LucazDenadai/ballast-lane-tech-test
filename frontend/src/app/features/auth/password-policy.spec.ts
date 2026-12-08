@@ -28,6 +28,10 @@ describe('checkPassword', () => {
     expect(unmet('ÉCOLE été 2026')).toEqual([]);
   });
 
+  it('checks each UTF-16 unit like .NET: an astral letter is a symbol, not upper-case', () => {
+    expect(unmet('\u{1D400}bcdefghijk1')).toEqual(['An upper-case letter']);
+  });
+
   it('rejects a password containing the email name of 3+ characters, ignoring case', () => {
     expect(unmet('My#JOHN#pass1', 'john@x.com')).toEqual(['Does not contain your email name']);
     expect(unmet('My#Jo#password1', 'jo@x.com')).toEqual([]);

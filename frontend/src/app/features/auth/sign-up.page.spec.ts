@@ -58,6 +58,11 @@ describe('SignUpPage', () => {
 
     expect(element.querySelector('app-password-checklist')).not.toBeNull();
     expect(element.querySelector('a[href="/login"]')).not.toBeNull();
+    const checklistId = element.querySelector('app-password-checklist ul')?.id;
+    expect(checklistId).toBeTruthy();
+    expect(
+      element.querySelector('input[formControlName="password"]')?.getAttribute('aria-describedby'),
+    ).toContain(checklistId);
   });
 
   it('creates the account, logs in and goes to the board', async () => {
@@ -88,8 +93,8 @@ describe('SignUpPage', () => {
     expect(errorFor('password')).toContain('This password is too common.');
   });
 
-  it('shows an already registered email on the email field', async () => {
-    const { fillValid, submit, errorFor } = await render();
+  it('shows an already registered email on the email field and focuses it', async () => {
+    const { element, fillValid, submit, errorFor } = await render();
     auth.signUp.mockRejectedValue(
       new HttpErrorResponse({
         status: 409,
@@ -101,6 +106,7 @@ describe('SignUpPage', () => {
     await submit();
 
     expect(errorFor('email')).toContain('This email is already registered.');
+    expect(document.activeElement).toBe(element.querySelector('input[formControlName="email"]'));
   });
 
   it('sends the user to login when the account was created but the login failed', async () => {
@@ -111,6 +117,8 @@ describe('SignUpPage', () => {
 
     await submit();
 
-    expect(navigate).toHaveBeenCalledWith(['/login']);
+    expect(navigate).toHaveBeenCalledWith(['/login'], {
+      state: { notice: 'Account created. Please log in.' },
+    });
   });
 });

@@ -28,6 +28,16 @@ describe('LoginPage', () => {
     return { element, type, submit };
   }
 
+  it('shows the notice passed by the sign-up page', async () => {
+    history.replaceState({ notice: 'Account created. Please log in.' }, '');
+    const { element } = await render();
+    history.replaceState(null, '');
+
+    expect(element.querySelector('[role="status"]')?.textContent).toContain(
+      'Account created. Please log in.',
+    );
+  });
+
   it('offers a link to sign up', async () => {
     const { element } = await render();
 
