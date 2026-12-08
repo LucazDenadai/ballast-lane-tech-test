@@ -29,4 +29,14 @@ public sealed class UserRepository(TaskBoardDbContext db) : IUserRepository
             return false;
         }
     }
+
+    public Task<User?> FindByEmailAsync(string email, CancellationToken cancellationToken)
+    {
+        // Emails are stored normalized, so the lookup normalizes too and uses the unique index.
+        var normalized = User.NormalizeEmail(email);
+        return db.Users.AsNoTracking().SingleOrDefaultAsync(user => user.Email == normalized, cancellationToken);
+    }
+
+    public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Users.AsNoTracking().SingleOrDefaultAsync(user => user.Id == id, cancellationToken);
 }

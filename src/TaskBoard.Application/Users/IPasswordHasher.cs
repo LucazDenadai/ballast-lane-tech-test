@@ -4,4 +4,7 @@ namespace TaskBoard.Application.Users;
 public interface IPasswordHasher
 {
     string Hash(string password);
+
+    /// <summary>Whether <paramref name="password"/> is the one that produced <paramref name="passwordHash"/>.</summary>
+    bool Verify(string passwordHash, string password);
 }

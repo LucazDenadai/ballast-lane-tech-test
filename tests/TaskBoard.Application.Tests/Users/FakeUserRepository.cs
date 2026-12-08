@@ -18,4 +18,10 @@ internal sealed class FakeUserRepository : IUserRepository
         Users.Add(user);
         return Task.FromResult(true);
     }
+
+    public Task<User?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
+        Task.FromResult(Users.SingleOrDefault(user => user.Email == User.NormalizeEmail(email)));
+
+    public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Users.SingleOrDefault(user => user.Id == id));
 }

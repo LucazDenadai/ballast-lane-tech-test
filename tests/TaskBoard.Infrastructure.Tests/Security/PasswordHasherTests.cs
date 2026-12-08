@@ -19,6 +19,21 @@ public class PasswordHasherTests
         _hasher.Hash(Password).ShouldNotBe(_hasher.Hash(Password));
 
     [Fact]
+    public void Verify_WithThePasswordThatProducedTheHash_ReturnsTrue() =>
+        _hasher.Verify(_hasher.Hash(Password), Password).ShouldBeTrue();
+
+    [Theory]
+    [InlineData("Kanban#Board2027")]
+    [InlineData("kanban#board2026")]
+    [InlineData(" Kanban#Board2026")]
+    public void Verify_WithAnyOtherPassword_ReturnsFalse(string otherPassword) =>
+        _hasher.Verify(_hasher.Hash(Password), otherPassword).ShouldBeFalse();
+
+    [Fact]
+    public void Verify_WithAMalformedHash_ReturnsFalse() =>
+        _hasher.Verify("not-a-hash", Password).ShouldBeFalse();
+
+    [Fact]
     public void Hash_IsVerifiableWithTheIdentityV3Format()
     {
         var hash = _hasher.Hash(Password);
