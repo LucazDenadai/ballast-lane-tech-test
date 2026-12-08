@@ -28,9 +28,11 @@ Or sign up with your own account. Compose starts:
 |---|---|---|
 | `postgres` | PostgreSQL 18, one database for both APIs | (internal only) |
 | `migrator` | Applies the EF Core migrations, seeds the demo account and its tasks, then exits | — |
-| `users-api` | Sign-up, login (issues the JWT), current user | http://localhost:5101 |
-| `tasks-api` | Task CRUD for the logged-in user | http://localhost:5102 |
+| `users-api` | Sign-up, login (issues the JWT), refresh and logout, current user | http://localhost:5101/swagger |
+| `tasks-api` | Task CRUD for the logged-in user | http://localhost:5102/swagger |
 | `frontend` | The Angular SPA, served by nginx | http://localhost:4200 |
+
+**Swagger UI** (ADR-0007): log in with `POST /auth/login` on the Users API, copy the `token`, click **Authorize** and paste it; it is sent to the protected endpoints of that API. For the Tasks API, paste the same token into its own Authorize dialog.
 
 - **Reset** the data: `docker compose down -v`, then `docker compose up`.
 - **Demo only:** the database password and the default JWT signing key in `docker-compose.yml` are public. Set `JWT_SIGNING_KEY` (at least 32 bytes) to use your own.

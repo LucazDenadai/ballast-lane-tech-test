@@ -65,7 +65,7 @@ Only after everything mandatory is done (CLAUDE.md rule 6).
 | ID | Extra | Status |
 |---|---|---|
 | OPT-01 | No browser console warnings (TR-16). | Done: verified in Chrome; CI fails on build warnings |
-| OPT-02 | OpenAPI/Swagger UI for the APIs. | Accepted (ADR-0007) |
+| OPT-02 | OpenAPI/Swagger UI for the APIs. | Done (#108, ADR-0007) |
 | OPT-03 | Docker Compose to run everything with one command. | Adopted as the reviewer setup by ADR-0003 (A-11) |
 | OPT-04 | CI on GitHub Actions running build, format check and tests. | Done (#94): backend and frontend jobs, warnings fail the build |
 | OPT-05 | End-to-end tests over the real stack (API + database, or browser tests), beyond the per-layer tests of ADR-0006. | API + database accepted (ADR-0008); browser tests still a candidate |
