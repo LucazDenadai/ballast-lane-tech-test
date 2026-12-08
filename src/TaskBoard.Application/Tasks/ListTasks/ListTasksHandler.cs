@@ -1,10 +1,8 @@
 namespace TaskBoard.Application.Tasks.ListTasks;
 
+/// <summary>The caller's board (FR-02): only their tasks, in board order.</summary>
 public sealed class ListTasksHandler(ITaskRepository tasks)
 {
-    public Task<IReadOnlyList<TaskView>> HandleAsync(Guid ownerId, CancellationToken cancellationToken)
-    {
-        _ = (tasks, ownerId, cancellationToken);
-        return Task.FromResult<IReadOnlyList<TaskView>>([]);
-    }
+    public async Task<IReadOnlyList<TaskView>> HandleAsync(Guid ownerId, CancellationToken cancellationToken) =>
+        [.. (await tasks.ListByOwnerAsync(ownerId, cancellationToken)).Select(TaskView.From)];
 }
