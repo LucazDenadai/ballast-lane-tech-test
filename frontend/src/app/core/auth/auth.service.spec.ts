@@ -73,7 +73,7 @@ describe('AuthService', () => {
     expect(auth.user()).toBeNull();
   });
 
-  it('signs up and then logs in with the same credentials', async () => {
+  it('signs up: creates the account without logging in', async () => {
     const auth = createService();
 
     const signUp = auth.signUp('Ana', 'ana@x.dev', 'Correct#Horse9');
@@ -88,13 +88,9 @@ describe('AuthService', () => {
       { id: '1', name: 'Ana', email: 'ana@x.dev' },
       { status: 201, statusText: 'Created' },
     );
-    await Promise.resolve();
-    http
-      .expectOne('http://users/auth/login')
-      .flush({ token: fakeJwt({ name: 'Ana', exp: inOneHour() }) });
     await signUp;
 
-    expect(auth.isLoggedIn()).toBe(true);
+    expect(auth.isLoggedIn()).toBe(false);
   });
 
   it('logs out: forgets the token and goes to the login screen', () => {

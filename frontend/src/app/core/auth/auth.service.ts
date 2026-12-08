@@ -56,11 +56,11 @@ export class AuthService {
     this.token.set(token);
   }
 
+  /** Creates the account only; the caller logs in next, so it can tell the two failures apart. */
   async signUp(name: string, email: string, password: string): Promise<void> {
     await firstValueFrom(
       this.http.post(`${this.config.usersApiUrl}/users`, { name, email, password }),
     );
-    await this.login(email, password);
   }
 
   logout(): void {
