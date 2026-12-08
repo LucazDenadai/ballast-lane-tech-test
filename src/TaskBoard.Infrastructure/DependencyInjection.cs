@@ -18,6 +18,7 @@ public static class DependencyInjection
             connectionString ?? throw new InvalidOperationException("The connection string 'TaskBoard' is missing.")));
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton(TimeProvider.System);
 
         return services;
