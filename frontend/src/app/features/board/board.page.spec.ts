@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -32,6 +33,7 @@ describe('BoardPage', () => {
     move: vi.fn(),
   };
   const snackBar = { open: vi.fn() };
+  const announcer = { announce: vi.fn() };
 
   async function render({ narrow = false } = {}) {
     vi.clearAllMocks();
@@ -45,6 +47,7 @@ describe('BoardPage', () => {
           useValue: { observe: () => of({ matches: narrow, breakpoints: {} }) },
         },
         { provide: MatSnackBar, useValue: snackBar },
+        { provide: LiveAnnouncer, useValue: announcer },
       ],
     }).overrideComponent(BoardPage, {
       set: { providers: [{ provide: TasksStore, useValue: store }] },
@@ -69,6 +72,7 @@ describe('BoardPage', () => {
 
     expect(element.querySelector('mat-tab-group')).not.toBeNull();
     expect(element.querySelectorAll('[role="tab"]').length).toBe(3);
+    expect(element.querySelector('mat-tab-group h2')?.textContent).toContain('To do');
   });
 
   it('shows a loading indicator while loading', async () => {
@@ -89,6 +93,17 @@ describe('BoardPage', () => {
     );
     element.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
     expect(store.load).toHaveBeenCalledTimes(2);
+  });
+
+  it('announces where a moved card went, since its focused selector is re-created', async () => {
+    const { fixture } = await render();
+    store.move.mockResolvedValue(undefined);
+
+    await (
+      fixture.componentInstance as unknown as { move: (t: Task, s: string) => Promise<void> }
+    ).move(task, 'Done');
+
+    expect(announcer.announce).toHaveBeenCalledWith('Task a moved to Done.');
   });
 
   it('shows the error in a snackbar when a move fails', async () => {

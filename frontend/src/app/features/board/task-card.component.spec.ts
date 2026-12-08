@@ -30,6 +30,9 @@ describe('TaskCardComponent', () => {
     expect(element.textContent).toContain('All of them');
     expect(element.textContent).toContain('Dec 7, 2026');
     expect(element.querySelector('.overdue')).toBeNull();
+    expect(element.querySelector('mat-select')?.getAttribute('aria-label')).toBe(
+      'Status of Write the ADRs',
+    );
   });
 
   it('marks an overdue task (OPT-08)', async () => {
