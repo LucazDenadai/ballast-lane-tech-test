@@ -1,6 +1,6 @@
 # ADR-0008: Integration tests — both APIs against a real PostgreSQL
 
-- **Status:** accepted (chosen by the user on 2026-12-08)
+- **Status:** accepted (chosen by the user on 2026-12-08); amends [ADR-0006](0006-testing-strategy.md), adopting option 3 of its API section
 - **Date:** 2026-12-08
 - **Resolves:** OPT-05 (API + database part)
 - **Covers:** TR-10, TR-15
