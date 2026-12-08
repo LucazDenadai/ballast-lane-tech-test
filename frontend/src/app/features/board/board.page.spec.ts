@@ -2,10 +2,12 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
 import { BoardPage } from './board.page';
 import { STATUSES, Task } from './task.model';
+import { TaskFormDialogComponent, TaskFormDialogData } from './task-form-dialog.component';
 import { TasksStore } from './tasks.store';
 
 const task: Task = {
@@ -31,9 +33,12 @@ describe('BoardPage', () => {
     ),
     load: vi.fn().mockResolvedValue(undefined),
     move: vi.fn(),
+    create: vi.fn().mockResolvedValue(undefined),
+    save: vi.fn().mockResolvedValue(undefined),
   };
   const snackBar = { open: vi.fn() };
   const announcer = { announce: vi.fn() };
+  const dialog = { open: vi.fn() };
 
   async function render({ narrow = false } = {}) {
     vi.clearAllMocks();
@@ -48,6 +53,7 @@ describe('BoardPage', () => {
         },
         { provide: MatSnackBar, useValue: snackBar },
         { provide: LiveAnnouncer, useValue: announcer },
+        { provide: MatDialog, useValue: dialog },
       ],
     }).overrideComponent(BoardPage, {
       set: { providers: [{ provide: TasksStore, useValue: store }] },
@@ -122,5 +128,37 @@ describe('BoardPage', () => {
       duration: 5000,
     });
     expect(element).toBeTruthy();
+  });
+
+  it('opens the empty task dialog from "New task" and confirms a creation', async () => {
+    const { element } = await render();
+    dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+
+    element.querySelector<HTMLButtonElement>('button.new-task')!.click();
+
+    expect(dialog.open).toHaveBeenCalledWith(TaskFormDialogComponent, expect.anything());
+    const data = dialog.open.mock.calls[0][1].data as TaskFormDialogData;
+    expect(data.task).toBeNull();
+    await data.save({ title: 'T', description: null, status: 'ToDo', dueDate: null });
+    expect(store.create).toHaveBeenCalled();
+    expect(snackBar.open).toHaveBeenCalledWith('Task created.', 'Close', { duration: 3000 });
+  });
+
+  it('opens the dialog with the task when a card asks to edit it', async () => {
+    const { element } = await render();
+    dialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
+
+    element.querySelector<HTMLButtonElement>('button[aria-label="Edit Task a"]')!.click();
+
+    const data = dialog.open.mock.calls[0][1].data as TaskFormDialogData;
+    expect(data.task).toBe(task);
+    await data.save({ title: 'T', description: null, status: 'Done', dueDate: null });
+    expect(store.save).toHaveBeenCalledWith('a', {
+      title: 'T',
+      description: null,
+      status: 'Done',
+      dueDate: null,
+    });
+    expect(snackBar.open).not.toHaveBeenCalled();
   });
 });
