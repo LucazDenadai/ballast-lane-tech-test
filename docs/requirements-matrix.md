@@ -74,5 +74,5 @@ Only after everything mandatory is done (CLAUDE.md rule 6).
 | OPT-08 | Highlight overdue tasks on the board. | Done (#29) |
 | OPT-09 | Refresh tokens stored in PostgreSQL, rotated and revocable; access token in memory plus `HttpOnly` cookie. | Designed in ADR-0004; planned right after the mandatory scope (#18) |
 | OPT-10 | Visual polish: branded toolbar, welcoming auth screens, "Due today" / "Due tomorrow" labels. | Done (#83) |
-| OPT-11 | Dark mode following the system preference, with a toolbar toggle that is remembered. | Planned (#84) |
+| OPT-11 | Dark mode following the system preference, with a toolbar toggle that is remembered. | Done (#84) |
 | OPT-12 | Card-shaped loading skeletons on the board. | Planned (#85) |
