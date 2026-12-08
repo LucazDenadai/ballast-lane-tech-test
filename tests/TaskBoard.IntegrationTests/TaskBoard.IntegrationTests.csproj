@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Both hosts have a top-level Program in the global namespace: extern aliases tell them apart (ADR-0008). -->
+    <ProjectReference Include="../../src/TaskBoard.Users.Api/TaskBoard.Users.Api.csproj" Aliases="UsersApi" />
+    <ProjectReference Include="../../src/TaskBoard.Tasks.Api/TaskBoard.Tasks.Api.csproj" Aliases="TasksApi" />
+    <ProjectReference Include="../../src/TaskBoard.Infrastructure/TaskBoard.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
