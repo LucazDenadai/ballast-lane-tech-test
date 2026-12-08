@@ -13,6 +13,7 @@ namespace TaskBoard.Application.Tests.Users.Login;
 public class LoginHandlerTests
 {
     private const string Password = "Kanban#Board2026";
+    private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
 
     private readonly FakeUserRepository _users = new();
     private readonly FakeRefreshTokenRepository _refreshTokens = new();
@@ -28,7 +29,7 @@ public class LoginHandlerTests
         _passwordHasher.Verify("john-hash", Password).Returns(true);
         _tokenService.CreateAccessToken(_john).Returns(_token);
         _handler = new LoginHandler(
-            _users, _passwordHasher, new SessionIssuer(_tokenService, new FakeTimeProvider(_token.ExpiresAt)), _refreshTokens);
+            _users, _passwordHasher, new SessionIssuer(_tokenService, new FakeTimeProvider(Now)), _refreshTokens);
     }
 
     [Theory]
@@ -60,6 +61,7 @@ public class LoginHandlerTests
         var result = await _handler.HandleAsync(new LoginCommand("mary@example.com", Password), CancellationToken.None);
 
         result.Error.ShouldBe(new UnauthorizedError(LoginHandler.InvalidCredentialsError));
+        _refreshTokens.Tokens.ShouldBeEmpty();
     }
 
     [Fact]

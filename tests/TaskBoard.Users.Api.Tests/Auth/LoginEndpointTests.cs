@@ -52,6 +52,8 @@ public sealed class LoginEndpointTests : IDisposable
         var token = await response.Content.ReadFromJsonAsync<AccessToken>();
         token.ShouldNotBeNull();
         token.ExpiresAt.ShouldBeGreaterThan(DateTimeOffset.UtcNow);
+        (await response.Content.ReadAsStringAsync()).ShouldNotContain("refresh", Case.Insensitive);
+        await _refreshTokens.Received(1).AddAsync(Arg.Is<RefreshToken>(stored => stored.UserId == _john.Id), Arg.Any<CancellationToken>());
 
         using var me = new HttpRequestMessage(HttpMethod.Get, new Uri("/users/me", UriKind.Relative));
         me.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Token);
