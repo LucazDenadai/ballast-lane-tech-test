@@ -5,6 +5,8 @@ using TaskBoard.Api.Shared.Authentication;
 using TaskBoard.Api.Shared.Results;
 using TaskBoard.Application.Tasks;
 using TaskBoard.Application.Tasks.CreateTask;
+using TaskBoard.Application.Tasks.GetTask;
+using TaskBoard.Application.Tasks.ListTasks;
 
 namespace TaskBoard.Tasks.Api.Tasks;
 
@@ -14,6 +16,38 @@ namespace TaskBoard.Tasks.Api.Tasks;
 [Route("tasks")]
 public sealed class TasksController : ControllerBase
 {
+    /// <summary>The caller's tasks in board order: due date (earliest first, none last), then creation date.</summary>
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<TaskView>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> List([FromServices] ListTasksHandler handler, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+
+        return User.GetUserId() is { } ownerId
+            ? Ok(await handler.HandleAsync(ownerId, cancellationToken))
+            : Unauthorized();
+    }
+
+    /// <summary>One of the caller's tasks; another user's task is a 404, like a missing one (ADR-0001).</summary>
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<TaskView>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Get(Guid id, [FromServices] GetTaskHandler handler, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+
+        if (User.GetUserId() is not { } ownerId)
+        {
+            return Unauthorized();
+        }
+
+        var result = await handler.HandleAsync(id, ownerId, cancellationToken);
+
+        return result.ToActionResult(this, Ok);
+    }
+
     [HttpPost]
     [ProducesResponseType<TaskView>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
