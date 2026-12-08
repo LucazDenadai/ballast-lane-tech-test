@@ -15,7 +15,7 @@ const task = (id: string, status: Task['status'], dueDate: string | null = null)
 });
 
 describe('TasksStore', () => {
-  const api = { list: vi.fn(), update: vi.fn() };
+  const api = { list: vi.fn(), update: vi.fn(), create: vi.fn() };
   let store: TasksStore;
 
   beforeEach(() => {
@@ -124,5 +124,46 @@ describe('TasksStore', () => {
     await expect(store.move(store.tasks()[0], 'Done')).rejects.toThrow('Task not found.');
 
     expect(store.tasks()).toEqual([]);
+  });
+
+  it('adds a created task to its column', async () => {
+    api.list.mockResolvedValue([]);
+    await store.load();
+    const input = { title: 'New', description: null, status: 'InProgress' as const, dueDate: null };
+    api.create.mockResolvedValue(task('n', 'InProgress'));
+
+    await store.create(input);
+
+    expect(api.create).toHaveBeenCalledWith(input);
+    expect(columnIds()).toEqual([[], ['n'], []]);
+  });
+
+  it('replaces an edited task with the saved copy, moving it if its status changed', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    const input = { title: 'Renamed', description: 'More', status: 'Done' as const, dueDate: null };
+    api.update.mockResolvedValue({ ...task('a', 'Done'), title: 'Renamed', description: 'More' });
+
+    await store.save('a', input);
+
+    expect(api.update).toHaveBeenCalledWith('a', input);
+    expect(columnIds()).toEqual([[], [], ['a']]);
+    expect(store.tasks()[0].title).toBe('Renamed');
+  });
+
+  it('lets create and save errors reach the caller unchanged, so forms can show field errors', async () => {
+    const error = new HttpErrorResponse({
+      status: 400,
+      error: { errors: { title: ['Enter a title.'] } },
+    });
+    api.create.mockRejectedValue(error);
+    api.update.mockRejectedValue(error);
+
+    await expect(
+      store.create({ title: '', description: null, status: 'ToDo', dueDate: null }),
+    ).rejects.toBe(error);
+    await expect(
+      store.save('a', { title: '', description: null, status: 'ToDo', dueDate: null }),
+    ).rejects.toBe(error);
   });
 });
