@@ -1,9 +1,7 @@
-using System.Security.Claims;
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.JsonWebTokens;
 
+using TaskBoard.Api.Shared.Authentication;
 using TaskBoard.Api.Shared.Results;
 using TaskBoard.Application.Users;
 using TaskBoard.Application.Users.GetCurrentUser;
@@ -45,7 +43,7 @@ public sealed class UsersController : ControllerBase
     {
         ArgumentNullException.ThrowIfNull(handler);
 
-        if (!Guid.TryParse(User.FindFirstValue(JwtRegisteredClaimNames.Sub), out var userId))
+        if (User.GetUserId() is not { } userId)
         {
             return Unauthorized();
         }
