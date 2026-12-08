@@ -43,10 +43,13 @@ public sealed class RefreshToken
         }
 
         ArgumentNullException.ThrowIfNull(tokenHash);
-        if (tokenHash.Length != TokenHashLength || !tokenHash.All(char.IsAsciiHexDigit))
+        if (tokenHash.Length != TokenHashLength || !tokenHash.All(char.IsAsciiHexDigitLower))
         {
-            throw new ArgumentException("Expected a SHA-256 hash in hex.", nameof(tokenHash));
+            // Lower case only: lookups and the unique index compare case-sensitively.
+            throw new ArgumentException("Expected a SHA-256 hash in lower-case hex.", nameof(tokenHash));
         }
+
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(lifetime, TimeSpan.Zero);
 
         return new RefreshToken(Guid.CreateVersion7(), userId, tokenHash, now, now + lifetime);
     }
