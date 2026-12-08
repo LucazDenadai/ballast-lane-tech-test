@@ -32,7 +32,10 @@ describe('AuthService', () => {
     sessionStorage.clear();
     localStorage.clear();
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    http.verify();
+  });
 
   it('logs in: keeps the token in memory only, with credentials so the refresh cookie is stored', async () => {
     const auth = createService();
@@ -106,6 +109,52 @@ describe('AuthService', () => {
 
     expect(await first).toBe(true);
     expect(await second).toBe(true);
+  });
+
+  it('keeps the session hint when the refresh fails for another reason (API down)', async () => {
+    localStorage.setItem(SESSION_HINT, '1');
+    const auth = createService();
+
+    const restore = auth.restoreSession();
+    http.expectOne('http://users/auth/refresh').flush(null, { status: 503, statusText: 'Down' });
+    await restore;
+
+    expect(auth.isLoggedIn()).toBe(false);
+    expect(localStorage.getItem(SESSION_HINT)).toBe('1');
+  });
+
+  it('runs refreshes one at a time across tabs, so two tabs never send the same cookie at once', async () => {
+    const request = vi.fn((_name: string, callback: () => Promise<unknown>) => callback());
+    vi.stubGlobal('navigator', { ...navigator, locks: { request } });
+    const auth = createService();
+
+    const refresh = auth.refresh();
+    await vi.waitFor(() =>
+      expect(request).toHaveBeenCalledWith('taskboard.refresh', expect.any(Function)),
+    );
+    http.expectOne('http://users/auth/refresh').flush({ token: demoToken(), expiresAt: '' });
+
+    expect(await refresh).toBe(true);
+  });
+
+  it('ignores a refresh that completes after logout', async () => {
+    const auth = createService();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    const refresh = auth.refresh();
+    const pending = http.expectOne('http://users/auth/refresh');
+    auth.logout();
+    http
+      .expectOne('http://users/auth/logout')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    pending.flush({ token: demoToken(), expiresAt: '' });
+    await refresh;
+
+    expect(auth.isLoggedIn()).toBe(false);
+    // The late response set a new cookie: it is revoked too.
+    http
+      .expectOne('http://users/auth/logout')
+      .flush(null, { status: 204, statusText: 'No Content' });
   });
 
   it('is not logged in with a malformed token', async () => {

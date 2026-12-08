@@ -75,6 +75,23 @@ describe('authInterceptor', () => {
     expect(auth.sessionExpired).not.toHaveBeenCalled();
   });
 
+  it('does not refresh again when the retried call is also rejected', async () => {
+    auth.accessToken.mockReturnValue('token');
+    auth.refresh.mockResolvedValue(true);
+
+    const call = firstValueFrom(http.get('http://tasks/tasks'));
+    backend
+      .expectOne('http://tasks/tasks')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    await vi.waitFor(() => expect(auth.refresh).toHaveBeenCalledTimes(1));
+    backend
+      .expectOne('http://tasks/tasks')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    await expect(call).rejects.toMatchObject({ status: 401 });
+    expect(auth.refresh).toHaveBeenCalledTimes(1);
+  });
+
   it('ends the session when the refresh is refused', async () => {
     auth.accessToken.mockReturnValue('expired');
     auth.refresh.mockResolvedValue(false);
