@@ -31,7 +31,7 @@ jobs:
       - name: Vulnerable packages
         run: |
           dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable.log
-          ! grep -qiE '(High|Critical)' vulnerable.log
+          ! grep -qiwE 'High|Critical' vulnerable.log
 
       # Warnings are errors (Directory.Build.props).
       - run: dotnet build --no-restore
