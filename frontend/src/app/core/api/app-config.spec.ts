@@ -12,6 +12,8 @@ describe('loadAppConfig', () => {
   it('fails with a clear message when config.json is missing', async () => {
     const fetchConfig = vi.fn().mockResolvedValue(new Response('', { status: 404 }));
 
-    await expect(loadAppConfig(fetchConfig)).rejects.toThrow('config.json could not be loaded (404)');
+    await expect(loadAppConfig(fetchConfig)).rejects.toThrow(
+      'config.json could not be loaded (404)',
+    );
   });
 });
