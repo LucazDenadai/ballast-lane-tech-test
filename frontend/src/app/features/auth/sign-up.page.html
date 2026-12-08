@@ -31,7 +31,13 @@
       </mat-form-field>
       <mat-form-field>
         <mat-label>Password</mat-label>
-        <input matInput type="password" formControlName="password" autocomplete="new-password" />
+        <input
+          matInput
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          aria-describedby="password-rules"
+        />
         @if (form.controls.password.hasError('server')) {
           <mat-error>{{ form.controls.password.getError('server') }}</mat-error>
         } @else if (form.controls.password.invalid) {

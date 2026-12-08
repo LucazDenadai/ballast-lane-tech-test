@@ -13,20 +13,25 @@ export interface PasswordRule {
   met: boolean;
 }
 
-/** Lengths count UTF-16 code units, like .NET strings; letters and digits are Unicode-aware, like char.IsX. */
+/** Lengths and character classes count UTF-16 code units, like .NET strings and char.IsX. */
 export function checkPassword(password: string, email: string): PasswordRule[] {
   const at = email.indexOf('@');
   const emailName = at > 0 ? email.slice(0, at).trim().toLowerCase() : '';
+  // Per UTF-16 unit, like .NET's char.IsX: a lone surrogate is neither a letter nor a digit.
+  const anyUnit = (pattern: RegExp) =>
+    Array.from({ length: password.length }, (_, i) => password[i]).some((unit) =>
+      pattern.test(unit),
+    );
 
   return [
     {
       label: `${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_LENGTH} characters`,
       met: password.length >= PASSWORD_MIN_LENGTH && password.length <= PASSWORD_MAX_LENGTH,
     },
-    { label: 'An upper-case letter', met: /\p{Lu}/u.test(password) },
-    { label: 'A lower-case letter', met: /\p{Ll}/u.test(password) },
-    { label: 'A digit', met: /\p{Nd}/u.test(password) },
-    { label: 'A symbol', met: /[^\p{L}\p{Nd}]/u.test(password) },
+    { label: 'An upper-case letter', met: anyUnit(/\p{Lu}/u) },
+    { label: 'A lower-case letter', met: anyUnit(/\p{Ll}/u) },
+    { label: 'A digit', met: anyUnit(/\p{Nd}/u) },
+    { label: 'A symbol', met: anyUnit(/[^\p{L}\p{Nd}]/u) },
     {
       label: 'Does not contain your email name',
       met:

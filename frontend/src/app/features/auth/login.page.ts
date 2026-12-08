@@ -31,6 +31,8 @@ export class LoginPage {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+  /** Set by the sign-up page when the account was created but the automatic login failed. */
+  protected readonly notice = (history.state as { notice?: string } | null)?.notice ?? null;
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
 

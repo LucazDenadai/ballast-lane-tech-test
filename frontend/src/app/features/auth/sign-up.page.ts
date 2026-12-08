@@ -87,7 +87,9 @@ export class SignUpPage {
       await this.router.navigate(['/board']);
     } catch {
       // The account exists: retrying the sign-up would only answer 409, so send the user to log in.
-      await this.router.navigate(['/login']);
+      await this.router.navigate(['/login'], {
+        state: { notice: 'Account created. Please log in.' },
+      });
     } finally {
       this.submitting.set(false);
     }
@@ -106,6 +108,8 @@ export class SignUpPage {
     }
     if (shown.length === 0) {
       this.error.set(message);
+    } else {
+      this.focusFirstInvalid();
     }
   }
 

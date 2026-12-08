@@ -16,6 +16,11 @@ form {
   padding-top: 16px;
 }
 
+.form-notice {
+  margin: 0;
+  color: var(--mat-sys-primary);
+}
+
 .form-error {
   margin: 0;
   color: var(--mat-sys-error);

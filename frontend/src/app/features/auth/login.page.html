@@ -4,6 +4,9 @@
   </mat-card-header>
   <mat-card-content>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (notice) {
+        <p class="form-notice" role="status">{{ notice }}</p>
+      }
       @if (error(); as message) {
         <p class="form-error" role="alert">{{ message }}</p>
       }

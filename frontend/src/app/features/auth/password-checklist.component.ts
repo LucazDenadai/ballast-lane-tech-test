@@ -7,7 +7,7 @@ import { checkPassword } from './password-policy';
   selector: 'app-password-checklist',
   imports: [MatIconModule],
   template: `
-    <ul aria-label="Password rules">
+    <ul id="password-rules" aria-label="Password rules">
       @for (rule of rules(); track rule.label) {
         <li [class.met]="rule.met">
           <mat-icon aria-hidden="true">{{
