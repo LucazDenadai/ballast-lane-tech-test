@@ -166,4 +166,55 @@ describe('TasksStore', () => {
       store.save('a', { title: '', description: null, status: 'ToDo', dueDate: null }),
     ).rejects.toBe(error);
   });
+
+  it('rolls back a move that fails after an edit of the same task failed', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    let failMove!: (error: unknown) => void;
+    api.update
+      .mockReturnValueOnce(new Promise((_, reject) => (failMove = reject)))
+      .mockRejectedValueOnce(new HttpErrorResponse({ status: 400 }));
+
+    const move = store.move(store.tasks()[0], 'Done');
+    await expect(
+      store.save('a', { title: '', description: null, status: 'Done', dueDate: null }),
+    ).rejects.toBeTruthy();
+    failMove(new HttpErrorResponse({ status: 500 }));
+    await expect(move).rejects.toThrow();
+
+    expect(columnIds()).toEqual([['a'], [], []]);
+  });
+
+  it('ignores a late edit answer when a newer move of the task already happened', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    let answerSave!: (saved: Task) => void;
+    api.update
+      .mockReturnValueOnce(new Promise((resolve) => (answerSave = resolve)))
+      .mockResolvedValueOnce(task('a', 'Done'));
+
+    const save = store.save('a', {
+      title: 'Task a',
+      description: null,
+      status: 'InProgress',
+      dueDate: null,
+    });
+    await store.move(store.tasks()[0], 'Done');
+    answerSave(task('a', 'InProgress'));
+    await save;
+
+    expect(columnIds()).toEqual([[], [], ['a']]);
+  });
+
+  it('removes a task the API no longer has (404) when saving it', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    api.update.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
+
+    await expect(
+      store.save('a', { title: 'T', description: null, status: 'ToDo', dueDate: null }),
+    ).rejects.toBeTruthy();
+
+    expect(store.tasks()).toEqual([]);
+  });
 });
