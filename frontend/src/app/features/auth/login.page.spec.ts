@@ -45,6 +45,15 @@ describe('LoginPage', () => {
     expect(auth.login).not.toHaveBeenCalled();
   });
 
+  it('moves focus to the first invalid field', async () => {
+    const { element, type, submit } = await render();
+    type('email', 'demo@taskboard.dev');
+
+    await submit();
+
+    expect(document.activeElement).toBe(element.querySelector('input[formControlName="password"]'));
+  });
+
   it('logs in and goes to the board', async () => {
     const { type, submit } = await render();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
