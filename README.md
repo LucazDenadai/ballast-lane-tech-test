@@ -1,8 +1,110 @@
 # Ballast Lane — .NET Technical Interview Exercise
 
-A web application with an ASP.NET Web API, a data layer following Clean Architecture, user sign-up/login, and a frontend, built with TDD.
+**Task Board**: a personal kanban board. Users sign up, log in and manage their own tasks: create, view, edit, move between *To do*, *In progress* and *Done*, and delete. Built with ASP.NET Web API (Clean Architecture), PostgreSQL, JWT authentication and an Angular frontend, test-first.
 
-> Setup instructions and demo credentials will be added once the application exists.
+## User story
+
+> As a busy professional, I want to sign up, log in and manage my own tasks on a board — creating, viewing, editing, moving between statuses and deleting them — so that I can see at a glance what is pending, in progress and done, and what is due soon.
+
+Details and acceptance scenarios: [ADR-0001](docs/adr/0001-use-case-and-user-story.md).
+
+## Quick start (Docker only)
+
+Prerequisite: [Docker](https://docs.docker.com/get-docker/) with Compose.
+
+```bash
+docker compose up --build
+```
+
+Then open **http://localhost:4200** and log in with the demo account:
+
+| Email | Password |
+|---|---|
+| `demo@taskboard.dev` | `Kanban#Board2026` |
+
+Or sign up with your own account. Compose starts:
+
+| Service | What it does | URL |
+|---|---|---|
+| `postgres` | PostgreSQL 18, one database for both APIs | (internal only) |
+| `migrator` | Applies the EF Core migrations, seeds the demo account and its tasks, then exits | — |
+| `users-api` | Sign-up, login (issues the JWT), current user | http://localhost:5101 |
+| `tasks-api` | Task CRUD for the logged-in user | http://localhost:5102 |
+| `frontend` | The Angular SPA, served by nginx | http://localhost:4200 |
+
+- **Reset** the data: `docker compose down -v`, then `docker compose up`.
+- **Demo only:** the database password and the default JWT signing key in `docker-compose.yml` are public. Set `JWT_SIGNING_KEY` (at least 32 bytes) to use your own.
+- Ports 4200, 5101 and 5102 must be free.
+
+## Local development
+
+Prerequisites: [.NET SDK 10.0.404+](https://dotnet.microsoft.com/download) (see `global.json`), [Node 24 or later](https://nodejs.org/) with npm, and Docker for PostgreSQL. Each step runs in its own terminal, from the repo root.
+
+```bash
+# 1. PostgreSQL (matches the connection string in the appsettings.Development.json files)
+docker run -d --name taskboard-dev-postgres -p 5432:5432 \
+  -e POSTGRES_DB=taskboard -e POSTGRES_USER=taskboard -e POSTGRES_PASSWORD=taskboard postgres:18-alpine
+
+# 2. Migrations and demo data (Development profile: seeding on)
+dotnet run --project src/TaskBoard.Migrator
+
+# 3. The two APIs
+dotnet run --project src/TaskBoard.Users.Api --launch-profile http   # http://localhost:5101
+dotnet run --project src/TaskBoard.Tasks.Api --launch-profile http   # http://localhost:5102
+
+# 4. The frontend
+cd frontend && npm ci && npm start                                   # http://localhost:4200
+```
+
+In Development the APIs also serve their OpenAPI description at `/openapi/v1.json`. Both expose `/health`.
+
+## Running the tests
+
+```bash
+# Backend: one test project per layer, plus architecture tests.
+# The Infrastructure tests use Testcontainers, so Docker must be running.
+dotnet test
+
+# Backend quality gates (as in "done" below)
+dotnet build -warnaserror
+dotnet format --verify-no-changes
+
+# Frontend: unit and component tests (Vitest), lint and Prettier
+cd frontend && npm test -- --watch=false && npm run lint
+```
+
+"Done" for every change: `dotnet build` with no warnings, `dotnet format --verify-no-changes` and `dotnet test` green; frontend lint and tests green; no warnings in the browser console. Testing strategy: [ADR-0006](docs/adr/0006-testing-strategy.md).
+
+## Architecture
+
+```text
+ Browser ── Angular SPA (frontend/) ──┬── JWT login ──► Users API (5101) ──┐
+                                      └── Bearer JWT ─► Tasks API (5102) ──┤
+                                                                           ▼
+                        Api hosts ─► Application ─► Domain          PostgreSQL
+                            └──────► Infrastructure (EF Core) ─────────────┘
+                        Migrator ──► Infrastructure (migrations + seed)
+```
+
+- **Clean Architecture** ([ADR-0002](docs/adr/0002-solution-architecture.md)): `Domain` ← `Application` ← `Infrastructure` / API hosts. Dependencies point inward; ports are declared in `Application` and implemented in `Infrastructure`. Architecture tests enforce it.
+- **Two API hosts** sharing one setup (`TaskBoard.Api.Shared`): errors as `ProblemDetails`, CORS, JWT validation, health checks.
+- **Data** ([ADR-0003](docs/adr/0003-data-storage-and-access.md)): PostgreSQL with EF Core; a separate Migrator applies migrations and seeds, so the APIs never change the schema.
+- **Authentication** ([ADR-0004](docs/adr/0004-authentication.md)): the Users API issues short-lived JWT access tokens; both APIs validate them. Passwords are hashed with ASP.NET Core Identity's hasher; each user sees only their own tasks.
+- **Frontend** ([ADR-0005](docs/adr/0005-frontend.md)): Angular with signals, Angular Material and the CDK; a board with three columns (tabs on phones), drag and drop, dark mode.
+
+```text
+src/
+  TaskBoard.Domain/          entities and rules (no framework)
+  TaskBoard.Application/     use cases, ports, validation
+  TaskBoard.Infrastructure/  EF Core, migrations, password hashing, JWT issuing
+  TaskBoard.Api.Shared/      setup shared by both API hosts
+  TaskBoard.Users.Api/       sign-up, login, current user
+  TaskBoard.Tasks.Api/       task CRUD
+  TaskBoard.Migrator/        migrations + demo seed
+tests/                       one project per layer + architecture tests
+frontend/                    Angular SPA
+docs/                        requirements, matrix, ADRs
+```
 
 ## Documentation
 
