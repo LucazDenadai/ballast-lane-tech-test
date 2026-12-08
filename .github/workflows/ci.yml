@@ -48,7 +48,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version-file: frontend/.nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -58,4 +58,7 @@ jobs:
 
       - run: npm test -- --watch=false
 
-      - run: npm run build
+      # ng build passes on budget warnings, so fail on any warning in its output.
+      - run: |
+          npm run build 2>&1 | tee build.log
+          ! grep -qi warning build.log
