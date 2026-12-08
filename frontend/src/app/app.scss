@@ -2,7 +2,10 @@
   gap: 8px;
   --mat-toolbar-container-background-color: var(--mat-sys-primary);
   --mat-toolbar-container-text-color: var(--mat-sys-on-primary);
+  // The Log out button's label, hover, focus and ripple layers all default to primary: invisible on this bar.
   --mat-button-text-label-text-color: var(--mat-sys-on-primary);
+  --mat-button-text-state-layer-color: var(--mat-sys-on-primary);
+  --mat-button-text-ripple-color: color-mix(in srgb, var(--mat-sys-on-primary) 12%, transparent);
   box-shadow: var(--mat-sys-level2);
 }
 
