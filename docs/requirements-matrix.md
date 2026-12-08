@@ -76,4 +76,4 @@ Only after everything mandatory is done (CLAUDE.md rule 6).
 | OPT-10 | Visual polish: branded toolbar, welcoming auth screens, "Due today" / "Due tomorrow" labels. | Done (#83) |
 | OPT-11 | Dark mode following the system preference, with a toolbar toggle that is remembered. | Done (#84) |
 | OPT-12 | Card-shaped loading skeletons on the board. | Done (#85) |
-| OPT-13 | Security checks: vulnerable dependencies in CI, OWASP ZAP baseline scan, OWASP API Security Top 10 checklist. | In progress (#46) |
+| OPT-13 | Security checks: vulnerable dependencies in CI, OWASP ZAP baseline scan, OWASP API Security Top 10 checklist. | Done (#46): see [security.md](security.md) |
