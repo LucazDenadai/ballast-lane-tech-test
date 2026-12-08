@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -13,7 +12,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
-import { toApiError } from '../../core/api/api-error';
+import { focusFirstInvalid, showApiErrors } from '../../shared/form-errors';
 import { AuthService } from '../../core/auth/auth.service';
 import { PasswordChecklistComponent } from './password-checklist.component';
 import { checkPassword } from './password-policy';
@@ -69,7 +68,7 @@ export class SignUpPage {
   protected async submit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.focusFirstInvalid();
+      focusFirstInvalid(this.form, this.host.nativeElement);
       return;
     }
     this.submitting.set(true);
@@ -96,30 +95,7 @@ export class SignUpPage {
   }
 
   private showApiError(error: unknown): void {
-    const { message, fields } = toApiError(error);
-    if (error instanceof HttpErrorResponse && error.status === 409) {
-      fields['email'] = [message];
-    }
-    const controls = this.form.controls as Record<string, AbstractControl>;
-    const shown = Object.entries(fields).filter(([field]) => field in controls);
-    for (const [field, messages] of shown) {
-      controls[field].setErrors({ server: messages.join(' ') });
-      controls[field].markAsTouched();
-    }
-    if (shown.length === 0) {
-      this.error.set(message);
-    } else {
-      this.focusFirstInvalid();
-    }
-  }
-
-  // The form model, not the DOM's ng-invalid classes, which lag until the next change detection.
-  private focusFirstInvalid(): void {
-    const firstInvalid = Object.entries(this.form.controls).find(
-      ([, control]) => control.invalid,
-    )?.[0];
-    this.host.nativeElement
-      .querySelector<HTMLInputElement>(`[formControlName="${firstInvalid}"]`)
-      ?.focus();
+    this.error.set(showApiErrors(this.form, error, 'email'));
+    focusFirstInvalid(this.form, this.host.nativeElement);
   }
 }

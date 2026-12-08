@@ -12,7 +12,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { toApiError } from '../../core/api/api-error';
+import { focusFirstInvalid, showApiErrors } from '../../shared/form-errors';
 import { STATUSES, Task, TaskInput } from './task.model';
 
 /** Same limits as the API's TaskItem (ADR-0001). */
@@ -84,7 +84,7 @@ export class TaskFormDialogComponent {
   protected async submit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.focusFirstInvalid();
+      focusFirstInvalid(this.form, this.host.nativeElement);
       return;
     }
     this.submitting.set(true);
@@ -113,28 +113,8 @@ export class TaskFormDialogComponent {
   }
 
   private showApiError(error: unknown): void {
-    const { message, fields } = toApiError(error);
-    const controls = this.form.controls as Record<string, AbstractControl>;
-    const shown = Object.entries(fields).filter(([field]) => field in controls);
-    for (const [field, messages] of shown) {
-      controls[field].setErrors({ server: messages.join(' ') });
-      controls[field].markAsTouched();
-    }
-    if (shown.length === 0) {
-      this.error.set(message);
-    } else {
-      this.focusFirstInvalid();
-    }
-  }
-
-  // The form model, not the DOM's ng-invalid classes, which lag until the next change detection.
-  private focusFirstInvalid(): void {
-    const firstInvalid = Object.entries(this.form.controls).find(
-      ([, control]) => control.invalid,
-    )?.[0];
-    this.host.nativeElement
-      .querySelector<HTMLElement>(`[formControlName="${firstInvalid}"]`)
-      ?.focus();
+    this.error.set(showApiErrors(this.form, error));
+    focusFirstInvalid(this.form, this.host.nativeElement);
   }
 }
 
