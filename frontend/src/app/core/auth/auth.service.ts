@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -33,6 +33,8 @@ export class AuthService {
   private readonly token = signal<string | null>(null);
   private readonly claims = computed(() => readClaims(this.token()));
   private refreshing: Promise<boolean> | null = null;
+  /** Bumped when a session ends, so a refresh that answers afterwards cannot bring it back. */
+  private generation = 0;
 
   readonly user = computed<CurrentUser | null>(() => {
     const claims = this.claims();
@@ -74,20 +76,27 @@ export class AuthService {
     }
   }
 
-  /** Trades the refresh cookie for a new access token; callers at the same time share one request. */
+  /**
+   * Trades the refresh cookie for a new access token. Callers in this tab share one request, and the Web Locks
+   * API runs refreshes one tab at a time: two tabs sending the same cookie at once would look like token theft
+   * and revoke every session (ADR-0004). Only a 401/403 ends the session; an API that is down keeps the hint.
+   */
   refresh(): Promise<boolean> {
-    this.refreshing ??= firstValueFrom(
-      this.http.post<{ token: string }>(`${this.config.usersApiUrl}/auth/refresh`, null, {
-        withCredentials: true,
-        headers: SCRIPT_HEADERS,
-      }),
-    )
-      .then(({ token }) => {
+    const generation = this.generation;
+    this.refreshing ??= withRefreshLock(() => this.requestRefresh())
+      .then((token) => {
+        if (generation !== this.generation) {
+          // Logged out meanwhile: the cookie this response set must not outlive the logout.
+          this.revokeOnServer();
+          return false;
+        }
         this.startSession(token);
         return true;
       })
-      .catch(() => {
-        this.endSession();
+      .catch((error: unknown) => {
+        if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403)) {
+          this.endSession();
+        }
         return false;
       })
       .finally(() => (this.refreshing = null));
@@ -100,15 +109,29 @@ export class AuthService {
     void this.router.navigate(['/login']);
   }
 
+  /** Revokes the refresh token on the server; the local session ends either way. */
   logout(): void {
-    // Revokes the refresh token on the server; the local session ends either way.
+    this.revokeOnServer();
+    this.sessionExpired();
+  }
+
+  private async requestRefresh(): Promise<string> {
+    const { token } = await firstValueFrom(
+      this.http.post<{ token: string }>(`${this.config.usersApiUrl}/auth/refresh`, null, {
+        withCredentials: true,
+        headers: SCRIPT_HEADERS,
+      }),
+    );
+    return token;
+  }
+
+  private revokeOnServer(): void {
     this.http
       .post(`${this.config.usersApiUrl}/auth/logout`, null, {
         withCredentials: true,
         headers: SCRIPT_HEADERS,
       })
       .subscribe({ error: () => undefined });
-    this.sessionExpired();
   }
 
   private startSession(token: string): void {
@@ -117,9 +140,16 @@ export class AuthService {
   }
 
   private endSession(): void {
+    this.generation++;
     this.token.set(null);
     writeHint(false);
   }
+}
+
+/** Cross-tab mutex where the browser has one (all current ones); jsdom and old browsers run directly. */
+function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  return locks ? locks.request('taskboard.refresh', work) : work();
 }
 
 function readHint(): boolean {
