@@ -176,7 +176,26 @@
   <div class="footer"><span>Task Board</span><span>5</span></div>
 </section>
 
-<!-- 6. Rules the agent always reads -->
+<!-- 6. Worked example -->
+<section class="slide">
+  <p class="kicker">2 · How I built it</p>
+  <h1>The cycle on a real next step: multiple projects (#118)</h1>
+  <table>
+    <tr><th style="width:250px">Skill</th><th>What it produces for #118</th></tr>
+    <tr><td><code>/wayfinder</code></td><td>The decisions to take first: existing tasks, URL shape, deleting a project, sharing</td></tr>
+    <tr><td><code>/grill-with-docs</code></td><td><b>ADR-0009</b>: every user gets a <b>"My tasks"</b> project holding their old tasks; <code>/projects/{id}/tasks</code>; another user's project is a <b>404</b>; a project with tasks cannot be deleted</td></tr>
+    <tr><td><code>/prototype</code> · <code>/research</code></td><td>Can the EF Core migration backfill the default projects in one statement? Checked in code and the official docs</td></tr>
+    <tr><td><code>/codebase-design</code></td><td><code>Project</code> entity, <code>IProjectRepository</code> port, <code>ProjectsController</code>, a project switcher in the SPA</td></tr>
+    <tr><td><code>/to-spec</code> → <code>/to-tickets</code></td><td>5 sub-issues with Gherkin, each one PR: Domain → migration → API → frontend → integration test</td></tr>
+    <tr><td><code>/implement</code> → <code>/tdd</code> · <code>/ponytail</code></td><td>Red commit, green commit, per ticket; the smallest change that passes</td></tr>
+    <tr><td><code>/thermo-nuclear-…-review</code> · <code>/security-review</code></td><td>Every PR; the API ticket also gets a security review: every query filters by owner <b>and</b> project</td></tr>
+    <tr><td><code>/pr</code> · <code>/retro</code> · <code>/handoff</code></td><td>Short PR with the findings table, the lesson, the next ticket</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:12px">Step by step in <code>docs/feature-playbook.md</code>.</p>
+  <div class="footer"><span>Task Board</span><span>6</span></div>
+</section>
+
+<!-- 7. Rules the agent always reads -->
 <section class="slide">
   <p class="kicker">2 · How I built it</p>
   <h1>Context first, short prompts later</h1>
@@ -204,10 +223,10 @@
       </ul>
     </div>
   </div>
-  <div class="footer"><span>Task Board</span><span>6</span></div>
+  <div class="footer"><span>Task Board</span><span>7</span></div>
 </section>
 
-<!-- 7. Issues and PRs -->
+<!-- 8. Issues and PRs -->
 <section class="slide">
   <p class="kicker">2 · How I built it</p>
   <h1>GitHub issues and small pull requests</h1>
@@ -237,10 +256,10 @@ Blocked by: #99 (entity and migration)</pre>
       <p class="small muted" style="margin-top:10px">Findings are fixed in the same PR, or become a new issue.</p>
     </div>
   </div>
-  <div class="footer"><span>Task Board</span><span>7</span></div>
+  <div class="footer"><span>Task Board</span><span>8</span></div>
 </section>
 
-<!-- 8. The life of one change -->
+<!-- 9. The life of one change -->
 <section class="slide">
   <p class="kicker">2 · How I built it</p>
   <h1>The life of one change</h1>
@@ -258,10 +277,10 @@ Blocked by: #99 (entity and migration)</pre>
     <div class="card soft"><div class="stat">0</div><div class="stat-label">build warnings allowed (warnings are errors)</div></div>
     <div class="card soft"><div class="stat">1</div><div class="stat-label">honest slip: a “green” commit with a failing test, disclosed in PR #79</div></div>
   </div>
-  <div class="footer"><span>Task Board</span><span>8</span></div>
+  <div class="footer"><span>Task Board</span><span>9</span></div>
 </section>
 
-<!-- 9. System architecture -->
+<!-- 10. System architecture -->
 <section class="slide">
   <p class="kicker">3 · Architecture</p>
   <h1>Two APIs, one database, a separate Migrator</h1>
@@ -295,10 +314,10 @@ Blocked by: #99 (entity and migration)</pre>
     <p class="small"><b>Shared setup</b> in <code>Api.Shared</code>: ProblemDetails, CORS, JWT validation, security headers, health, Swagger.</p>
     <p class="small"><b>The APIs never change the schema:</b> starting an API can never migrate production by accident.</p>
   </div>
-  <div class="footer"><span>Task Board</span><span>9</span></div>
+  <div class="footer"><span>Task Board</span><span>10</span></div>
 </section>
 
-<!-- 10. Clean Architecture -->
+<!-- 11. Clean Architecture -->
 <section class="slide">
   <p class="kicker">3 · Architecture</p>
   <h1>Clean Architecture — enforced, not just intended</h1>
@@ -320,10 +339,10 @@ Blocked by: #99 (entity and migration)</pre>
       </ul>
     </div>
   </div>
-  <div class="footer"><span>Task Board</span><span>10</span></div>
+  <div class="footer"><span>Task Board</span><span>11</span></div>
 </section>
 
-<!-- 11. Security -->
+<!-- 12. Security -->
 <section class="slide">
   <p class="kicker">3 · Architecture</p>
   <h1>The security model</h1>
@@ -350,10 +369,10 @@ Blocked by: #99 (entity and migration)</pre>
         <li><b>SonarQube Cloud</b> quality gate in CI (PR #114)</li>
       </ul></div>
   </div>
-  <div class="footer"><span>Task Board</span><span>11</span></div>
+  <div class="footer"><span>Task Board</span><span>12</span></div>
 </section>
 
-<!-- 12. Quality in numbers -->
+<!-- 13. Quality in numbers -->
 <section class="slide">
   <p class="kicker">4 · Quality</p>
   <h1>Quality in numbers</h1>
@@ -372,10 +391,10 @@ Blocked by: #99 (entity and migration)</pre>
     <tr><td>Frontend</td><td>Vitest unit and component tests; every UI change also checked in a real browser</td></tr>
   </table>
   <p class="small muted" style="margin-top:12px">Coverage is a signal, not the goal: the uncovered lines are defensive guards no real flow reaches.</p>
-  <div class="footer"><span>Task Board</span><span>12</span></div>
+  <div class="footer"><span>Task Board</span><span>13</span></div>
 </section>
 
-<!-- 13. GenAI -->
+<!-- 14. GenAI -->
 <section class="slide">
   <p class="kicker">4 · Quality</p>
   <h1>Where the AI was strong — and where it was not</h1>
@@ -395,10 +414,10 @@ Blocked by: #99 (entity and migration)</pre>
       </table>
     </div>
   </div>
-  <div class="footer"><span>Task Board</span><span>13</span></div>
+  <div class="footer"><span>Task Board</span><span>14</span></div>
 </section>
 
-<!-- 14. Demo -->
+<!-- 15. Demo -->
 <section class="slide">
   <p class="kicker">5 · Demo</p>
   <h1>The app, then the API</h1>
@@ -421,10 +440,10 @@ Blocked by: #99 (entity and migration)</pre>
       </ul></div>
   </div>
   <p class="small muted" style="margin-top:16px"><code>docker compose up --build</code> — everything, including the seeded demo account, from a clean clone.</p>
-  <div class="footer"><span>Task Board</span><span>14</span></div>
+  <div class="footer"><span>Task Board</span><span>15</span></div>
 </section>
 
-<!-- 15. Live feature -->
+<!-- 16. Live feature -->
 <section class="slide">
   <p class="kicker">Live</p>
   <h1>Now, a new feature together: due-date notifications</h1>
@@ -455,16 +474,16 @@ Blocked by: #99 (entity and migration)</pre>
       </div>
     </div>
   </div>
-  <div class="footer"><span>Task Board</span><span>15</span></div>
+  <div class="footer"><span>Task Board</span><span>16</span></div>
 </section>
 
-<!-- 16. Thanks -->
+<!-- 17. Thanks -->
 <section class="slide title">
   <p class="kicker">Thank you</p>
   <h1>Questions and code review</h1>
   <p>Repository: github.com/LucazDenadai/ballast-lane-tech-test</p>
   <p style="margin-top:10px">Start here: <b style="color:#fff">README</b> → <b style="color:#fff">docs/adr</b> → <b style="color:#fff">docs/genai.md</b> → <b style="color:#fff">docs/security.md</b></p>
-  <div class="footer"><span>Task Board</span><span>16</span></div>
+  <div class="footer"><span>Task Board</span><span>17</span></div>
 </section>
 
 <script>
