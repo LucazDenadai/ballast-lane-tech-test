@@ -27,9 +27,10 @@ public static class ApiDefaults
         builder.Services.AddOpenApi();
 
         // The SPA runs on another origin (ADR-0002). Only the configured origins are allowed; none if unset.
+        // Credentials let the refresh cookie reach /auth (ADR-0004); safe because the origins are explicit.
         var allowedOrigins = builder.Configuration.GetSection(CorsOriginsKey).Get<string[]>() ?? [];
         builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
-            policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+            policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
         return builder;
     }

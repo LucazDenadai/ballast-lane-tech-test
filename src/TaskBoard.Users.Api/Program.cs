@@ -12,6 +12,8 @@ builder.Services.AddScoped<SignUpHandler>();
 builder.Services.AddScoped<GetCurrentUserHandler>();
 builder.Services.AddScoped<LoginHandler>();
 builder.Services.AddSingleton<SessionIssuer>();
+builder.Services.AddScoped<RefreshSessionHandler>();
+builder.Services.AddScoped<LogoutHandler>();
 
 var app = builder.Build();
 app.MapApiDefaults();
