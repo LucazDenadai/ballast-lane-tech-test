@@ -33,7 +33,7 @@ describe('LoginPage', () => {
     const { element } = await render();
     history.replaceState(null, '');
 
-    expect(element.querySelector('[role="status"]')?.textContent).toContain(
+    expect(element.querySelector('output')?.textContent).toContain(
       'Account created. Please log in.',
     );
   });
