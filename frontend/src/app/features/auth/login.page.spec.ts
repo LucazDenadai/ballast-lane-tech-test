@@ -94,4 +94,10 @@ describe('LoginPage', () => {
       'The email or password is incorrect.',
     );
   });
+
+  it('welcomes the user with what the app is for (OPT-10)', async () => {
+    const { element } = await render();
+
+    expect(element.querySelector('.welcome')?.textContent).toContain('Task Board');
+  });
 });

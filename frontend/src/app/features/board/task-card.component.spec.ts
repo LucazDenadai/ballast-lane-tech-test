@@ -75,4 +75,12 @@ describe('TaskCardComponent', () => {
 
     expect(emitted).toEqual(['InProgress']);
   });
+
+  it('reads "Due today" instead of the date when the task is due today (OPT-10)', async () => {
+    const { element } = await render('2026-12-07');
+
+    expect(element.querySelector('.due')?.textContent).toContain('Due today');
+    expect(element.querySelector('.due')?.textContent).not.toContain('Dec 7, 2026');
+    expect(element.querySelector('.due.soon')).not.toBeNull();
+  });
 });
