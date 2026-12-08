@@ -61,7 +61,9 @@ describe('AuthService', () => {
       'taskboard.accessToken',
       fakeJwt({ name: 'Demo', email: 'd@x.dev', exp: 1 }),
     );
-    expect(createService().isLoggedIn()).toBe(false);
+    const expired = createService();
+    expect(expired.isLoggedIn()).toBe(false);
+    expect(expired.accessToken()).toBeNull();
 
     TestBed.resetTestingModule();
     sessionStorage.setItem('taskboard.accessToken', 'not-a-jwt');

@@ -17,6 +17,16 @@ describe('loadAppConfig', () => {
     );
   });
 
+  it('trims a trailing slash from the base URLs', async () => {
+    const config = { usersApiUrl: 'http://users/', tasksApiUrl: 'http://tasks//' };
+    const fetchConfig = vi.fn().mockResolvedValue(new Response(JSON.stringify(config)));
+
+    await expect(loadAppConfig(fetchConfig)).resolves.toEqual({
+      usersApiUrl: 'http://users',
+      tasksApiUrl: 'http://tasks',
+    });
+  });
+
   it('fails when an API base URL is missing', async () => {
     const fetchConfig = vi
       .fn()

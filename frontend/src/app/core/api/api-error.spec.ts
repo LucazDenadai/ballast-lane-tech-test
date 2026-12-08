@@ -12,7 +12,7 @@ describe('toApiError', () => {
     });
 
     expect(toApiError(error)).toEqual({
-      message: 'One or more validation errors occurred.',
+      message: 'Please fix the highlighted fields.',
       fields: { email: ['Enter a valid email address.'] },
     });
   });
