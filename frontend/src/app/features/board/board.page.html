@@ -7,11 +7,17 @@
     </button>
   </div>
 
+  <!-- Always in the page: a live region announces a change, not a region inserted already filled. -->
+  <div class="visually-hidden" role="status">
+    @if (store.loading()) {
+      Loading tasks…
+    }
+  </div>
+
   @if (store.loading()) {
-    <div class="skeleton" [class.columns]="!narrow()" role="status">
-      <span class="visually-hidden">Loading tasks…</span>
+    <div class="skeleton" [class.columns]="!narrow()" aria-hidden="true">
       @for (column of skeletonColumns(); track $index) {
-        <div class="column skeleton-column" aria-hidden="true">
+        <div class="skeleton-column" [class.column]="!narrow()">
           <div class="skeleton-line heading"></div>
           @for (card of [1, 2, 3]; track card) {
             <div class="skeleton-card">
