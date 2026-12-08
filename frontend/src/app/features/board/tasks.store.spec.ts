@@ -252,4 +252,19 @@ describe('TasksStore', () => {
 
     expect(store.tasks()).toEqual([]);
   });
+
+  it('never brings a deleted task back when an earlier move answers late', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    let answerMove!: (saved: Task) => void;
+    api.update.mockReturnValue(new Promise((resolve) => (answerMove = resolve)));
+    api.delete.mockResolvedValue(undefined);
+
+    const move = store.move(store.tasks()[0], 'Done');
+    await store.delete('a');
+    answerMove(task('a', 'Done'));
+    await move;
+
+    expect(store.tasks()).toEqual([]);
+  });
 });
