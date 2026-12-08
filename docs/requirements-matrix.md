@@ -67,7 +67,7 @@ Only after everything mandatory is done (CLAUDE.md rule 6).
 | OPT-01 | No browser console warnings (TR-16). | Planned |
 | OPT-02 | OpenAPI/Swagger UI for the APIs. | Candidate |
 | OPT-03 | Docker Compose to run everything with one command. | Adopted as the reviewer setup by ADR-0003 (A-11) |
-| OPT-04 | CI on GitHub Actions running build, format check and tests. | Candidate |
+| OPT-04 | CI on GitHub Actions running build, format check and tests. | Done (#94): backend and frontend jobs, warnings fail the build |
 | OPT-05 | End-to-end tests over the real stack (API + database, or browser tests), beyond the per-layer tests of ADR-0006. | Candidate |
 | OPT-06 | Pagination/filtering/sorting of records. | Candidate |
 | OPT-07 | Drag and drop cards between board columns (the mandatory path is changing the status in the card). | Done (#82, ADR-0005): wide screens only; the status selector stays for keyboard users |
@@ -76,3 +76,4 @@ Only after everything mandatory is done (CLAUDE.md rule 6).
 | OPT-10 | Visual polish: branded toolbar, welcoming auth screens, "Due today" / "Due tomorrow" labels. | Done (#83) |
 | OPT-11 | Dark mode following the system preference, with a toolbar toggle that is remembered. | Done (#84) |
 | OPT-12 | Card-shaped loading skeletons on the board. | Done (#85) |
+| OPT-13 | Security checks: vulnerable dependencies in CI, OWASP ZAP baseline scan, OWASP API Security Top 10 checklist. | In progress (#46) |

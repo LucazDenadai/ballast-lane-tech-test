@@ -27,6 +27,12 @@ jobs:
 
       - run: dotnet restore
 
+      # Known-vulnerable NuGet packages (direct or transitive) with high or critical severity fail the build (#46).
+      - name: Vulnerable packages
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable.log
+          ! grep -qiE '(High|Critical)' vulnerable.log
+
       # Warnings are errors (Directory.Build.props).
       - run: dotnet build --no-restore
 
@@ -53,6 +59,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - run: npm ci
+
+      # High or critical advisories in any npm dependency fail the build (#46).
+      - run: npm audit --audit-level=high
 
       - run: npm run lint
 
