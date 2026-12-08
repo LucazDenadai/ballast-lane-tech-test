@@ -11,6 +11,8 @@ x-api-env: &api-env
   Jwt__SigningKey: ${JWT_SIGNING_KEY:-docker-compose-demo-signing-key-not-for-production}
   # The browser loads the SPA from this origin and calls the APIs from it (CORS).
   Cors__AllowedOrigins__0: http://localhost:4200
+  # Swagger UI on /swagger for the demo (ADR-0007); a real deployment leaves it unset (off).
+  OpenApi__Enabled: "true"
 
 services:
   postgres:
