@@ -18,6 +18,10 @@ export class TasksApiService {
     return firstValueFrom(this.http.post<Task>(this.url, input));
   }
 
+  delete(id: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${this.url}/${id}`));
+  }
+
   update(id: string, input: TaskInput): Promise<Task> {
     return firstValueFrom(this.http.put<Task>(`${this.url}/${id}`, input));
   }

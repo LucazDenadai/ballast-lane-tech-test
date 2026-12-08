@@ -94,6 +94,21 @@ export class TasksStore {
     }
   }
 
+  /**
+   * Not optimistic: the card stays until the API confirms, so a failure leaves the board unchanged (#31).
+   * A task already gone (404) counts as deleted.
+   */
+  async delete(id: string): Promise<void> {
+    try {
+      await this.api.delete(id);
+    } catch (error) {
+      if (!isNotFound(error)) {
+        throw new Error(toApiError(error).message, { cause: error });
+      }
+    }
+    this.remove(id);
+  }
+
   private startChange(id: string): number {
     const change = (this.latestChange.get(id) ?? 0) + 1;
     this.latestChange.set(id, change);
