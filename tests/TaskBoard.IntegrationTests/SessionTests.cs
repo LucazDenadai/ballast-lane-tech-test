@@ -32,7 +32,8 @@ public sealed class SessionTests(StackFixture stack) : IAsyncLifetime
         var (_, cookie) = await stack.SignUpAndLogInAsync("ana@example.com", "Ana");
         using var users = stack.CreateUsersClient();
         using var first = await PostWithCookieAsync(users, "/auth/refresh", cookie);
-        var rotated = StackFixture.RefreshCookieOf(first)!;
+        first.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var rotated = StackFixture.RefreshCookieOf(first).ShouldNotBeNull();
 
         using var reuse = await PostWithCookieAsync(users, "/auth/refresh", cookie);
         using var afterReuse = await PostWithCookieAsync(users, "/auth/refresh", rotated);

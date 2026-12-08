@@ -47,6 +47,7 @@ public sealed class TaskJourneyTests(StackFixture stack) : IAsyncLifetime
         using var john = stack.CreateTasksClient(johnToken);
         using var mary = stack.CreateTasksClient(maryToken);
         using var created = await john.PostAsJsonAsync(TasksUri, new { title = "John's task", status = "ToDo" });
+        created.StatusCode.ShouldBe(HttpStatusCode.Created);
         var task = (await created.Content.ReadFromJsonAsync<TaskBody>())!;
 
         using var read = await mary.GetAsync(ItemUri(task.Id));

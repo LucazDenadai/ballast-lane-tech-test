@@ -33,6 +33,8 @@ public sealed class StackFixture : IAsyncLifetime
 
     public WebApplicationFactory<TasksApi::Program> TasksApi { get; private set; } = null!;
 
+    private bool HostsCreated => UsersApi is not null;
+
     public async Task InitializeAsync()
     {
         await _container.StartAsync();
@@ -49,8 +51,13 @@ public sealed class StackFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        await UsersApi.DisposeAsync();
-        await TasksApi.DisposeAsync();
+        // If the container failed to start, the hosts were never created: keep the real error visible.
+        if (HostsCreated)
+        {
+            await UsersApi.DisposeAsync();
+            await TasksApi.DisposeAsync();
+        }
+
         await _container.DisposeAsync();
     }
 
