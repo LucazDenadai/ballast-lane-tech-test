@@ -169,7 +169,7 @@
     <div class="step"><b>/implement</b><span>One issue at a time</span></div><div class="arrow">→</div>
     <div class="step"><b>/tdd</b><span>Red commit, then green</span></div><div class="arrow">→</div>
     <div class="step"><b>/ponytail</b><span>Smallest complete change</span></div><div class="arrow">→</div>
-    <div class="step" style="border-color:var(--accent)"><b>/thermo-nuclear-review</b><span>Independent reviewer on every PR; <code>/security-review</code> on auth</span></div><div class="arrow">→</div>
+    <div class="step" style="border-color:var(--accent)"><b>/thermo-nuclear-code-quality-review</b><span>Independent reviewer on every PR; <code>/security-review</code> on auth</span></div><div class="arrow">→</div>
     <div class="step"><b>/pr · /retro · /handoff</b><span>PR text, lessons, next session</span></div>
   </div>
   <p class="small muted" style="margin-top:16px">The table of which skill for which moment lives in <code>CLAUDE.md</code>, so the agent reads it every session.</p>
@@ -213,7 +213,7 @@
   <h1>GitHub issues and small pull requests</h1>
   <div class="grid2">
     <div>
-      <pre>Feature: refresh tokens (#18)
+      <pre>Feature: refresh tokens (adapted from #18)
 
 Given a session whose refresh token was rotated
 When the old token is presented again
@@ -254,7 +254,7 @@ Blocked by: #99 (entity and migration)</pre>
     <div class="step" style="border-color:var(--accent)"><b>Merge</b><span>Issue closed by the PR</span></div>
   </div>
   <div class="grid3" style="margin-top:34px">
-    <div class="card soft"><div class="stat">75</div><div class="stat-label"><code>test:</code> commits — the history shows TDD</div></div>
+    <div class="card soft"><div class="stat">73</div><div class="stat-label"><code>test:</code> commits — the history shows TDD</div></div>
     <div class="card soft"><div class="stat">0</div><div class="stat-label">build warnings allowed (warnings are errors)</div></div>
     <div class="card soft"><div class="stat">1</div><div class="stat-label">honest slip: a “green” commit with a failing test, disclosed in PR #79</div></div>
   </div>
@@ -347,7 +347,7 @@ Blocked by: #99 (entity and migration)</pre>
         <li>Vulnerable NuGet / npm packages fail CI</li>
         <li><b>OWASP ZAP</b> baseline scan; CSP and security headers</li>
         <li><b>OWASP API Top 10</b> mapped to code and tests</li>
-        <li><b>SonarQube Cloud</b> quality gate on every PR</li>
+        <li><b>SonarQube Cloud</b> quality gate in CI (PR #114)</li>
       </ul></div>
   </div>
   <div class="footer"><span>Task Board</span><span>11</span></div>
@@ -361,14 +361,14 @@ Blocked by: #99 (entity and migration)</pre>
     <div class="card soft"><div class="stat">360+</div><div class="stat-label">tests: 230 backend, 131 frontend</div></div>
     <div class="card soft"><div class="stat">96.9%</div><div class="stat-label">backend line coverage (Application 100%)</div></div>
     <div class="card soft"><div class="stat">90.6%</div><div class="stat-label">frontend line coverage</div></div>
-    <div class="card soft"><div class="stat" style="color:var(--green)">Passed</div><div class="stat-label">SonarQube Cloud quality gate</div></div>
+    <div class="card soft"><div class="stat" style="color:var(--green)">0</div><div class="stat-label">new SonarQube Cloud issues; quality gate passed (PR #115)</div></div>
   </div>
   <table style="margin-top:26px">
     <tr><th>Layer</th><th>How it is tested</th></tr>
     <tr><td>Domain, Application</td><td>Unit tests, TDD, <code>FakeTimeProvider</code> for every date rule</td></tr>
     <tr><td>Data access</td><td>Real PostgreSQL in Testcontainers — mappings, constraints and migrations really run</td></tr>
     <tr><td>API endpoints</td><td>In-memory hosts (<code>WebApplicationFactory</code>) with the real auth pipeline</td></tr>
-    <tr><td>Integration</td><td>Both APIs + real database, nothing faked; mutation-checked</td></tr>
+    <tr><td>Integration</td><td>Both APIs + real database, nothing faked; shown to fail on two deliberately broken rules</td></tr>
     <tr><td>Frontend</td><td>Vitest unit and component tests; every UI change also checked in a real browser</td></tr>
   </table>
   <p class="small muted" style="margin-top:12px">Coverage is a signal, not the goal: the uncovered lines are defensive guards no real flow reaches.</p>
