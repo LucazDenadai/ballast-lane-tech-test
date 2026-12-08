@@ -6,7 +6,7 @@ namespace TaskBoard.Application.Users.SignUp;
 /// <summary>Creates an account (FR-03): validates every field, hashes the password, stores the user.</summary>
 public sealed class SignUpHandler(IUserRepository users, IPasswordHasher passwordHasher, TimeProvider timeProvider)
 {
-    public const string NameError = "Enter your name, up to 100 characters.";
+    public static readonly string NameError = $"Enter your name, up to {User.NameMaxLength} characters.";
     public const string EmailError = "Enter a valid email address.";
     public const string DuplicateEmailError = "This email is already registered.";
 
