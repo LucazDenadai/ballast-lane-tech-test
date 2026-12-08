@@ -1,5 +1,11 @@
 <div class="board">
-  <h1>My tasks</h1>
+  <div class="board-header">
+    <h1>My tasks</h1>
+    <button mat-flat-button type="button" class="new-task" #newTask (click)="openTaskForm(null)">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      New task
+    </button>
+  </div>
 
   @if (store.loading()) {
     <mat-progress-bar mode="indeterminate" aria-label="Loading tasks" />
@@ -18,6 +24,7 @@
               [tasks]="column.tasks"
               [today]="today"
               (move)="move($event.task, $event.status)"
+              (edit)="openTaskForm($event)"
             />
           </div>
         </mat-tab>
@@ -34,6 +41,7 @@
             [tasks]="column.tasks"
             [today]="today"
             (move)="move($event.task, $event.status)"
+            (edit)="openTaskForm($event)"
           />
         </section>
       }

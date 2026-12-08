@@ -41,6 +41,19 @@ describe('TaskCardComponent', () => {
     expect(element.querySelector('.overdue')?.textContent).toContain('Overdue');
   });
 
+  it('emits edit from its labelled edit button', async () => {
+    const { fixture, element } = await render('2026-12-01');
+    let edited = false;
+    fixture.componentInstance.edit.subscribe(() => (edited = true));
+
+    const button = element.querySelector<HTMLButtonElement>(
+      'button[aria-label="Edit Write the ADRs"]',
+    )!;
+    button.click();
+
+    expect(edited).toBe(true);
+  });
+
   it('emits the new status chosen in the selector', async () => {
     const { fixture } = await render('2026-12-01');
     const emitted: string[] = [];
