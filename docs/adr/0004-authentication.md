@@ -83,25 +83,32 @@ Note: NIST SP 800-63B advises against composition rules (upper/lower/digit/symbo
 
 A wrong password and an unknown email return the same `401` with the same generic message, so the API does not reveal which emails exist.
 
-### Refresh tokens (OPT-09: designed now, implemented after the mandatory scope)
+### Refresh tokens (OPT-09: implemented in #18)
 
 - Opaque random value (32 bytes, Base64URL). Only its SHA-256 hash is stored in `refresh_tokens` (ADR-0003); lifetime 7 days.
 - Rotation: every `POST /auth/refresh` revokes the presented token and issues a new pair (`replaced_by_id` links them).
 - Reuse detection: presenting an already revoked token revokes every active refresh token of that user (likely theft).
 - `POST /auth/logout` revokes the presented token.
 - Expired and revoked rows are ignored by queries; no cleanup job in this scope.
+- Added during implementation (#101, #102), consistent with the above:
+  - Revoking is one conditional `UPDATE ... WHERE revoked_at IS NULL`, so of two simultaneous refreshes with the same token only one wins; the loser is treated as reuse.
+  - `/auth/refresh` and `/auth/logout` require an `X-TaskBoard-Client` header. A page on another `localhost` port is the same *site*, so `SameSite=Strict` alone would still send the cookie with its form post; the custom header forces a CORS preflight that such a page fails (CSRF).
+  - The SPA keeps a non-secret `taskboard.hasSession` flag in `localStorage` and calls `/auth/refresh` on start only when it is set, so a guest never causes a `401` in the browser console.
+  - CORS with credentials is enabled on the Users API only; the Tasks API uses bearer tokens alone.
+  - Strict reuse detection means two tabs refreshing with the same cookie at once would revoke everything, so the SPA runs refreshes one tab at a time (Web Locks API). A refresh cut off mid-flight (page closed after the server rotated) still ends the session: the user logs in again, which fails safe.
+  - Only a `401`/`403` from `/auth/refresh` ends the session in the SPA; an API that is down does not.
 
 ### Frontend credential handling (A-10)
 
-- Mandatory scope: the access token is kept in `sessionStorage` (survives a page reload, cleared when the tab closes) and sent as `Authorization: Bearer`. When it expires (`401`), the user logs in again.
-- With OPT-09: the access token lives in memory only. The refresh token is set by the Users API as an `HttpOnly`, `Secure`, `SameSite=Strict` cookie scoped to `/auth`, so JavaScript can never read it. On page load or on a `401`, the frontend calls `/auth/refresh` to obtain a new access token. (Different `localhost` ports are the same *site*, so `SameSite=Strict` works in development; the Users API enables CORS with credentials for the frontend origin.)
+- Mandatory scope (replaced by OPT-09 in #102): the access token was kept in `sessionStorage` (survives a page reload, cleared when the tab closes) and sent as `Authorization: Bearer`. When it expires (`401`), the user logs in again.
+- With OPT-09 (current): the access token lives in memory only. The refresh token is set by the Users API as an `HttpOnly`, `Secure`, `SameSite=Strict` cookie scoped to `/auth`, so JavaScript can never read it. On page load or on a `401`, the frontend calls `/auth/refresh` to obtain a new access token. (Different `localhost` ports are the same *site*, so `SameSite=Strict` works in development; the Users API enables CORS with credentials for the frontend origin.)
 
 ## Consequences
 
 - The Tasks API authenticates requests with no database lookup and no call to the Users API.
-- Without OPT-09, a stolen access token is valid for at most 15 minutes and sessions end after 15 minutes. OPT-09 removes that limitation; until it is done, it is a documented trade-off.
-- Keeping the access token in `sessionStorage` exposes it to XSS; mitigated by Angular/React output encoding, no `innerHTML`, and the short lifetime. OPT-09 moves to an in-memory token plus an `HttpOnly` cookie.
-- Refresh tokens add a table, two endpoints, rotation rules and tests; they are scheduled only after all mandatory work (CLAUDE.md rule 6).
+- A stolen access token is valid for at most 15 minutes; sessions last up to 7 days through the rotated refresh token (OPT-09, done in #18).
+- The access token lives in memory only and the refresh token in an `HttpOnly` cookie, so XSS cannot lift either from storage (it could still act inside the open page; mitigated by Angular output encoding, no `innerHTML`, and the CSP).
+- Refresh tokens add a table, two endpoints, rotation rules and tests (done after all mandatory work, CLAUDE.md rule 6).
 - Using `PasswordHasher<T>` alone avoids Identity's schema while keeping a vetted hashing algorithm.
 - The JWT signing key is shared by both APIs: rotating it requires restarting both.
 - Every change in this area goes through `/security-review`.

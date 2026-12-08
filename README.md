@@ -35,6 +35,7 @@ Or sign up with your own account. Compose starts:
 - **Reset** the data: `docker compose down -v`, then `docker compose up`.
 - **Demo only:** the database password and the default JWT signing key in `docker-compose.yml` are public. Set `JWT_SIGNING_KEY` (at least 32 bytes) to use your own.
 - Ports 4200, 5101 and 5102 must be free.
+- Use Chrome, Edge or Firefox: the session cookie is `Secure`, and Safari refuses `Secure` cookies on `http://localhost`, so a reload would ask Safari users to log in again.
 - **Changing the API addresses:** edit `frontend/public/config.json` **and** `connect-src` in `frontend/security-headers.conf` together, or the Content Security Policy blocks the calls.
 
 ## Local development

@@ -145,12 +145,12 @@ Follow [genai.md](genai.md):
 | Why two APIs? | The exercise asks for a separate sign-up/login API. They share one setup library, and JWTs let the Tasks API trust the Users API without calling it | `src/TaskBoard.Api.Shared/` |
 | Where is validation? | Entity invariants throw (bugs); use-case validation returns all field errors (user input); the frontend mirrors the rules for feedback only | `TaskItem.cs`, `TaskFieldErrors.cs` |
 | How do you stop users reading others' tasks? | The owner id comes from the token; every query filters by it; other users' tasks are a 404 | `TaskRepository.cs`, `TasksController.cs` |
-| Why is the JWT in `sessionStorage`? | Mandatory scope, simplest safe option: short-lived token, no refresh token yet. Refresh tokens in an `HttpOnly` cookie are designed (ADR-0004) and planned as optional OPT-09 (#18) | [ADR-0004](adr/0004-authentication.md) |
+| Where is the JWT kept? | In memory only, so no script can lift it from storage. The refresh token is an `HttpOnly`, `SameSite=Strict` cookie on `/auth`, rotated on every use; reusing an old one revokes every session of that user | [ADR-0004](adr/0004-authentication.md), `RefreshSessionHandler.cs`, `auth.service.ts` |
 | Why `Result<T>` and not exceptions? | Expected outcomes are data; exceptions stay for bugs and become a generic 500 with the detail in the log | `Result.cs`, `ResultExtensions.cs` |
 | How are passwords stored? | ASP.NET Core Identity's PBKDF2 hasher; policy of 12–128 characters, upper, lower, digit, symbol, not the email name, not a common password; login answers the same, in the same time, for unknown emails | `PasswordPolicy.cs`, `LoginHandler.cs` |
 | What if two sign-ups use the same email at once? | The unique index decides; the losing insert becomes a 409 | `UserRepository.cs`, ADR-0003 |
 | Why not optimistic delete? | Moving must feel instant and can roll back; a delete that "un-happens" is worse than a short wait | `tasks.store.ts` |
-| What would you do next? | Refresh tokens (#18), CI with a frontend job, end-to-end browser tests (OPT-05), OWASP/ZAP checks (#46) | Open issues |
+| What would you do next? | Rate limiting on login and sign-up, end-to-end browser tests (OPT-05), HTTPS in front of the containers | [security.md](security.md) gaps |
 
 ## Rehearsal checklist (fresh clone)
 

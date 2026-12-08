@@ -9,7 +9,7 @@
 
 The backend must be integrated with a frontend framework of the candidate's choice (TR-11). The frontend must be responsive and user-friendly (FR-07), implement the CRUD of the use case (FR-06), and have cleanly organized components and state (TR-12). No browser console warnings is desired (TR-16).
 
-ADR-0001: a personal task board with three status columns. ADR-0002: two APIs (Users, Tasks) on different base URLs, with CORS for the frontend origin. ADR-0004: JWT access token in `sessionStorage` (mandatory scope), refresh token in an `HttpOnly` cookie later (OPT-09); a strong password policy whose rules the UI should show live.
+ADR-0001: a personal task board with three status columns. ADR-0002: two APIs (Users, Tasks) on different base URLs, with CORS for the frontend origin. ADR-0004: JWT access token in `sessionStorage` (mandatory scope), refresh token in an `HttpOnly` cookie later (OPT-09, since done: the access token is now in memory only); a strong password policy whose rules the UI should show live.
 
 ## Considered options
 
