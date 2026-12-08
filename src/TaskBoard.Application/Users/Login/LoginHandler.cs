@@ -3,7 +3,7 @@ using TaskBoard.Application.Users.Sessions;
 
 namespace TaskBoard.Application.Users.Login;
 
-/// <summary>Logs a user in (FR-04) and returns a short-lived access token (ADR-0004).</summary>
+/// <summary>Logs a user in (FR-04) and starts a session: a short-lived access token plus a refresh token (ADR-0004).</summary>
 public sealed class LoginHandler(
     IUserRepository users, IPasswordHasher passwordHasher, SessionIssuer sessionIssuer, IRefreshTokenRepository refreshTokens)
 {
@@ -27,6 +27,8 @@ public sealed class LoginHandler(
             return new UnauthorizedError(InvalidCredentialsError);
         }
 
-        throw new NotImplementedException($"{sessionIssuer}{refreshTokens}");
+        var (tokens, stored) = sessionIssuer.Issue(user);
+        await refreshTokens.AddAsync(stored, cancellationToken);
+        return tokens;
     }
 }
