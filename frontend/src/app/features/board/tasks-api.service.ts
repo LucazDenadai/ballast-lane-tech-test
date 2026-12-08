@@ -18,8 +18,9 @@ export class TasksApiService {
     return firstValueFrom(this.http.post<Task>(this.url, input));
   }
 
-  delete(id: string): Promise<void> {
-    return firstValueFrom(this.http.delete<void>(`${this.url}/${id}`));
+  /** 204 No Content: the empty body is dropped, so callers get undefined, not null. */
+  async delete(id: string): Promise<void> {
+    await firstValueFrom(this.http.delete(`${this.url}/${id}`));
   }
 
   update(id: string, input: TaskInput): Promise<Task> {
