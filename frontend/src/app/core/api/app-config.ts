@@ -13,5 +13,9 @@ export async function loadAppConfig(fetchConfig: typeof fetch = fetch): Promise<
   if (!response.ok) {
     throw new Error(`config.json could not be loaded (${response.status})`);
   }
-  return (await response.json()) as AppConfig;
+  const config = (await response.json()) as Partial<AppConfig>;
+  if (!config.usersApiUrl || !config.tasksApiUrl) {
+    throw new Error('config.json must set usersApiUrl and tasksApiUrl');
+  }
+  return { usersApiUrl: config.usersApiUrl, tasksApiUrl: config.tasksApiUrl };
 }
