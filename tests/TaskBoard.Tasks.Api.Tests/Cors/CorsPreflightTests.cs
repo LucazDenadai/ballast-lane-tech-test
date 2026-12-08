@@ -16,6 +16,8 @@ public class CorsPreflightTests(WebApplicationFactory<Program> factory) : IClass
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         response.Headers.GetValues("Access-Control-Allow-Origin").ShouldBe([FrontendOrigin]);
         string.Join(',', response.Headers.GetValues("Access-Control-Allow-Headers")).ToUpperInvariant().ShouldContain("AUTHORIZATION");
+        // Bearer tokens only: the Tasks API never needs cookies (ADR-0004).
+        response.Headers.Contains("Access-Control-Allow-Credentials").ShouldBeFalse();
     }
 
     [Fact]

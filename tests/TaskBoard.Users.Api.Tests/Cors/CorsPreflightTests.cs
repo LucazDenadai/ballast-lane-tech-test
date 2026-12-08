@@ -16,6 +16,8 @@ public class CorsPreflightTests(WebApplicationFactory<Program> factory) : IClass
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         response.Headers.GetValues("Access-Control-Allow-Origin").ShouldBe([FrontendOrigin]);
         string.Join(',', response.Headers.GetValues("Access-Control-Allow-Headers")).ToUpperInvariant().ShouldContain("AUTHORIZATION");
+        // The refresh cookie must reach /auth/refresh from the SPA (ADR-0004).
+        response.Headers.GetValues("Access-Control-Allow-Credentials").ShouldBe(["true"]);
     }
 
     [Fact]
