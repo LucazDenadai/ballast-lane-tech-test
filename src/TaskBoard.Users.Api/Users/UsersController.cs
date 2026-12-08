@@ -29,4 +29,7 @@ public sealed class UsersController : ControllerBase
 
         return result.ToActionResult(this, user => Created(CurrentUserLocation, user));
     }
+
+    [HttpGet("me")]
+    public IActionResult GetCurrentUser() => StatusCode(StatusCodes.Status501NotImplemented);
 }
