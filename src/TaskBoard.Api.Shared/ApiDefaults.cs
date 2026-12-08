@@ -17,6 +17,7 @@ public static class ApiDefaults
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.Services.AddControllers();
+        builder.Services.AddProblemDetails();
         builder.Services.AddHealthChecks();
         builder.Services.AddOpenApi();
 
@@ -26,6 +27,9 @@ public static class ApiDefaults
     public static WebApplication MapApiDefaults(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
+
+        // In every environment: clients get a generic 500 ProblemDetails, the exception goes to the log only (ADR-0002).
+        app.UseExceptionHandler();
 
         if (app.Environment.IsDevelopment())
         {
