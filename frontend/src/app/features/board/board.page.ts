@@ -3,6 +3,7 @@ import { CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   ChangeDetectionStrategy,
+  computed,
   Component,
   ElementRef,
   inject,
@@ -13,7 +14,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { firstValueFrom, map } from 'rxjs';
@@ -36,14 +36,7 @@ const NARROW = '(max-width: 767.98px)';
 
 @Component({
   selector: 'app-board-page',
-  imports: [
-    BoardColumnComponent,
-    CdkDropListGroup,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressBarModule,
-    MatTabsModule,
-  ],
+  imports: [BoardColumnComponent, CdkDropListGroup, MatButtonModule, MatIconModule, MatTabsModule],
   providers: [TasksStore],
   templateUrl: './board.page.html',
   styleUrl: './board.page.scss',
@@ -64,6 +57,8 @@ export class BoardPage implements OnInit {
       .pipe(map((state) => state.matches)),
     { initialValue: false },
   );
+  /** Placeholders while loading (OPT-12): one per column shown, so the layout does not jump. */
+  protected readonly skeletonColumns = computed(() => (this.narrow() ? [0] : [0, 1, 2]));
   /** Fixed while the page is open: overdue marks refresh on the next visit after midnight. */
   protected readonly today = localToday();
 
