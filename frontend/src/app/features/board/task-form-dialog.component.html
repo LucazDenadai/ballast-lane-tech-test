@@ -6,7 +6,7 @@
     }
     <mat-form-field>
       <mat-label>Title</mat-label>
-      <input matInput formControlName="title" [attr.maxlength]="titleMaxLength" />
+      <input matInput formControlName="title" required [attr.maxlength]="titleMaxLength" />
       @if (form.controls.title.hasError('server')) {
         <mat-error>{{ form.controls.title.getError('server') }}</mat-error>
       } @else if (form.controls.title.invalid) {
@@ -38,7 +38,7 @@
     </mat-form-field>
     <mat-form-field>
       <mat-label>Due date</mat-label>
-      <input matInput type="date" formControlName="dueDate" [min]="data.today" />
+      <input matInput type="date" formControlName="dueDate" [min]="data.today" max="9999-12-31" />
       <mat-hint>Optional</mat-hint>
       @if (form.controls.dueDate.hasError('server')) {
         <mat-error>{{ form.controls.dueDate.getError('server') }}</mat-error>
@@ -48,7 +48,7 @@
     </mat-form-field>
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-button type="button" mat-dialog-close [disabled]="submitting()">Cancel</button>
     <button mat-flat-button type="submit" [disabled]="submitting()">
       {{ data.task ? 'Save' : 'Create task' }}
     </button>

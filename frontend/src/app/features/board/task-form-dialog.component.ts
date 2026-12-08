@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -18,6 +19,9 @@ import { STATUSES, Task, TaskInput } from './task.model';
 const TITLE_MAX_LENGTH = 200;
 const DESCRIPTION_MAX_LENGTH = 2000;
 
+/** How the dialog ended: saved, or the task was deleted elsewhere (404). Undefined when cancelled. */
+export type TaskFormResult = 'saved' | 'gone';
+
 export interface TaskFormDialogData {
   /** Null to create a task. */
   task: Task | null;
@@ -27,7 +31,7 @@ export interface TaskFormDialogData {
   save: (input: TaskInput) => Promise<void>;
 }
 
-/** Create and edit a task (ADR-0005). Closes with true once saved. */
+/** Create and edit a task (ADR-0005). */
 @Component({
   selector: 'app-task-form-dialog',
   imports: [
@@ -57,7 +61,8 @@ export interface TaskFormDialogData {
 })
 export class TaskFormDialogComponent {
   protected readonly data = inject<TaskFormDialogData>(MAT_DIALOG_DATA);
-  private readonly dialogRef = inject<MatDialogRef<TaskFormDialogComponent, boolean>>(MatDialogRef);
+  private readonly dialogRef =
+    inject<MatDialogRef<TaskFormDialogComponent, TaskFormResult>>(MatDialogRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly statuses = STATUSES;
@@ -83,6 +88,8 @@ export class TaskFormDialogComponent {
       return;
     }
     this.submitting.set(true);
+    // A save in flight must finish in the open dialog, so its result or error is never lost.
+    this.dialogRef.disableClose = true;
     this.error.set(null);
     const { title, description, status, dueDate } = this.form.getRawValue();
     try {
@@ -92,11 +99,16 @@ export class TaskFormDialogComponent {
         status,
         dueDate: dueDate || null,
       });
-      this.dialogRef.close(true);
+      this.dialogRef.close('saved');
     } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.dialogRef.close('gone');
+        return;
+      }
       this.showApiError(error);
     } finally {
       this.submitting.set(false);
+      this.dialogRef.disableClose = false;
     }
   }
 

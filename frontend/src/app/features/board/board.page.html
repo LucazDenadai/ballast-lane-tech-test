@@ -1,7 +1,7 @@
 <div class="board">
   <div class="board-header">
     <h1>My tasks</h1>
-    <button mat-flat-button type="button" class="new-task" (click)="openTaskForm(null)">
+    <button mat-flat-button type="button" class="new-task" #newTask (click)="openTaskForm(null)">
       <mat-icon aria-hidden="true">add</mat-icon>
       New task
     </button>

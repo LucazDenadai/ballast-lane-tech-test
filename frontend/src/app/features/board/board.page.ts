@@ -1,6 +1,13 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  OnInit,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -11,7 +18,11 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { map } from 'rxjs';
 import { BoardColumnComponent } from './board-column.component';
 import { STATUSES, Task, TaskStatus } from './task.model';
-import { TaskFormDialogComponent, TaskFormDialogData } from './task-form-dialog.component';
+import {
+  TaskFormDialogComponent,
+  TaskFormDialogData,
+  TaskFormResult,
+} from './task-form-dialog.component';
 import { TasksStore } from './tasks.store';
 
 /** ADR-0005: below 768px the board shows one column at a time, chosen with tabs. */
@@ -36,6 +47,9 @@ export class BoardPage implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly dialog = inject(MatDialog);
+  private readonly newTaskButton = viewChild.required('newTask', {
+    read: ElementRef<HTMLButtonElement>,
+  });
 
   protected readonly narrow = toSignal(
     inject(BreakpointObserver)
@@ -50,7 +64,7 @@ export class BoardPage implements OnInit {
     void this.store.load();
   }
 
-  /** Null creates a task; the dialog saves through the store and closes with true once saved. */
+  /** Null creates a task; the dialog saves through the store. */
   protected openTaskForm(task: Task | null): void {
     const data: TaskFormDialogData = {
       task,
@@ -58,15 +72,19 @@ export class BoardPage implements OnInit {
       save: (input) => (task ? this.store.save(task.id, input) : this.store.create(input)),
     };
     this.dialog
-      .open<TaskFormDialogComponent, TaskFormDialogData, boolean>(TaskFormDialogComponent, {
+      .open<TaskFormDialogComponent, TaskFormDialogData, TaskFormResult>(TaskFormDialogComponent, {
         data,
         width: '560px',
         maxWidth: '95vw',
       })
       .afterClosed()
-      .subscribe((saved) => {
-        if (saved) {
+      .subscribe((result) => {
+        if (result === 'saved') {
           this.snackBar.open(task ? 'Task saved.' : 'Task created.', 'Close', { duration: 3000 });
+          // The edited card may have moved to another column or tab, so focus a button that is still there.
+          this.newTaskButton().nativeElement.focus();
+        } else if (result === 'gone') {
+          this.snackBar.open('This task no longer exists.', 'Close', { duration: 5000 });
         }
       });
   }
