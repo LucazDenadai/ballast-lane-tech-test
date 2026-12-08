@@ -1,4 +1,4 @@
-import { trimEnd } from '../api/app-config';
+import { trimEnd } from '../../shared/strings';
 
 /** Test helper: an unsigned JWT with the claims the Users API puts in its tokens (ADR-0004). */
 export function fakeJwt(claims: {

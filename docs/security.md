@@ -21,7 +21,7 @@ Findings triaged instead of changed (ignored in `SonarQube.Analysis.xml`):
 |---|---|---|
 | S2068 hard-coded password | `tests/**`, `DemoData.cs` | Test inputs, and the demo account whose password the README publishes on purpose. |
 | S2325 make `DisposeAsync` static | `tests/**` | It implements xUnit's `IAsyncLifetime`; it cannot be static. |
-| S8970 null-forgiving operator | C# | The rule says nullable warnings are off, but `Directory.Build.props` turns them on for every project. |
+| S8970 null-forgiving operator | all C# files | The rule says nullable warnings are off, but `Directory.Build.props` turns them on for every project. |
 | S1135 TODO comment | `Application/Tasks` | It matches the status name `ToDo` in doc comments; there are no TODOs. |
 | S1192 repeated literal | `tests/**` | A test reads better with its inputs written out. |
 | S107 eight parameters | `TaskItem.cs` | The private constructor that rebuilds a task from its eight fields. |

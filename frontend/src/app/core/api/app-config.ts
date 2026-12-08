@@ -1,3 +1,4 @@
+import { trimEnd } from '../../shared/strings';
 import { InjectionToken } from '@angular/core';
 
 /** API base URLs, read at startup from public/config.json so one build runs locally and in Docker (ADR-0005). */
@@ -21,13 +22,4 @@ export async function loadAppConfig(fetchConfig: typeof fetch = fetch): Promise<
     usersApiUrl: trimEnd(config.usersApiUrl, '/'),
     tasksApiUrl: trimEnd(config.tasksApiUrl, '/'),
   };
-}
-
-/** Drops trailing copies of one character; a loop, so no regular expression can backtrack. */
-export function trimEnd(value: string, char: string): string {
-  let end = value.length;
-  while (end > 0 && value[end - 1] === char) {
-    end--;
-  }
-  return value.slice(0, end);
 }
