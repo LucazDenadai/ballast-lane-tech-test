@@ -52,7 +52,7 @@ ADR-0002: projects `Domain`, `Application`, `Infrastructure`, `Api.Shared`, `Use
 | Frontend | `AuthService`, `TasksStore`, interceptor, guards, task form and password checklist validation, key component rendering | Angular's default test runner with `TestBed`, `HttpTestingController` | Unit |
 | Architecture | The dependency rule of ADR-0002: exact project references per project, no web/data-access framework in Domain and Application, every project covered | `TaskBoard.ArchitectureTests` reads the `.csproj` files (one table mirroring the ADR-0002 diagram) | Unit |
 
-- End-to-end tests over the real stack (API + database, or browser tests) stay optional (OPT-05).
+- End-to-end tests over the real stack (API + database, or browser tests) stay optional (OPT-05). The API + database part is decided in [ADR-0008](0008-integration-tests.md).
 - **Naming:** test names read as behaviour, mirroring the Gherkin in the issues, e.g. `Create_WithDueDateBeforeToday_ReturnsValidationError`.
 - **One test project per production project** under `tests/`, plus `TaskBoard.ArchitectureTests` for the cross-cutting dependency rule.
 

@@ -64,11 +64,11 @@ Only after everything mandatory is done (CLAUDE.md rule 6).
 
 | ID | Extra | Status |
 |---|---|---|
-| OPT-01 | No browser console warnings (TR-16). | Planned |
-| OPT-02 | OpenAPI/Swagger UI for the APIs. | Candidate |
+| OPT-01 | No browser console warnings (TR-16). | Done: verified in Chrome; CI fails on build warnings |
+| OPT-02 | OpenAPI/Swagger UI for the APIs. | Accepted (ADR-0007) |
 | OPT-03 | Docker Compose to run everything with one command. | Adopted as the reviewer setup by ADR-0003 (A-11) |
 | OPT-04 | CI on GitHub Actions running build, format check and tests. | Done (#94): backend and frontend jobs, warnings fail the build |
-| OPT-05 | End-to-end tests over the real stack (API + database, or browser tests), beyond the per-layer tests of ADR-0006. | Candidate |
+| OPT-05 | End-to-end tests over the real stack (API + database, or browser tests), beyond the per-layer tests of ADR-0006. | API + database accepted (ADR-0008); browser tests still a candidate |
 | OPT-06 | Pagination/filtering/sorting of records. | Candidate |
 | OPT-07 | Drag and drop cards between board columns (the mandatory path is changing the status in the card). | Done (#82, ADR-0005): wide screens only; the status selector stays for keyboard users |
 | OPT-08 | Highlight overdue tasks on the board. | Done (#29) |
