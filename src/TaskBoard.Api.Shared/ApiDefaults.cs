@@ -38,6 +38,22 @@ public static class ApiDefaults
     {
         ArgumentNullException.ThrowIfNull(app);
 
+        // OWASP REST hardening headers (#46, ZAP baseline). Set when the response starts, so error
+        // responses written by the exception handler or the authentication middleware get them too.
+        app.Use(async (context, next) =>
+        {
+            context.Response.OnStarting(() =>
+            {
+                var headers = context.Response.Headers;
+                headers.XContentTypeOptions = "nosniff";
+                headers["Cross-Origin-Resource-Policy"] = "same-site";
+                // Responses carry one user's data: never cache them.
+                headers.CacheControl = "no-store";
+                return Task.CompletedTask;
+            });
+            await next(context);
+        });
+
         // In every environment: clients get a generic 500 ProblemDetails, the exception goes to the log only (ADR-0002).
         app.UseExceptionHandler();
         app.UseCors();
