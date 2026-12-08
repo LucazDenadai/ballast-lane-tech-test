@@ -129,6 +129,7 @@ docs/                        requirements, matrix, ADRs
 | [`docs/adr/0008-integration-tests.md`](docs/adr/0008-integration-tests.md) | ADR-0008: integration tests of both APIs against a real PostgreSQL. |
 | [`docs/genai.md`](docs/genai.md) | How GenAI (Claude Code) was used: the prompt, representative output, validation, corrections and edge cases. |
 | [`docs/presentation.md`](docs/presentation.md) | The live presentation: timed outline, talking points with ADR links, demo script and likely code-review questions. |
+| [`docs/slides/`](docs/slides/) | The presentation deck (`task-board.pdf`) and its HTML source. |
 | [`docs/security.md`](docs/security.md) | Security checks: dependency scanning in CI, the OWASP ZAP baseline results, and the OWASP API Security Top 10 mapped to code and tests. |
 | [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) | How issues are written and tracked. |
 | [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md) | Triage labels and their meaning. |
