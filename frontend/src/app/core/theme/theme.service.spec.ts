@@ -17,12 +17,20 @@ describe('ThemeService (OPT-11)', () => {
     document.body.style.colorScheme = '';
     systemDark = false;
     systemListener = undefined;
-    window.matchMedia = vi.fn().mockImplementation(() => ({
-      matches: systemDark,
-      addEventListener: (_: string, listener: (event: { matches: boolean }) => void) =>
-        (systemListener = listener),
-      removeEventListener: vi.fn(),
-    })) as unknown as typeof window.matchMedia;
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockImplementation(() => ({
+        matches: systemDark,
+        addEventListener: (_: string, listener: (event: { matches: boolean }) => void) =>
+          (systemListener = listener),
+        removeEventListener: vi.fn(),
+      })),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('follows the system preference when the user has not chosen', () => {
@@ -63,5 +71,22 @@ describe('ThemeService (OPT-11)', () => {
 
     expect(theme.dark()).toBe(false);
     expect(document.body.style.colorScheme).toBe('light');
+  });
+
+  it('still works when the browser blocks storage', () => {
+    systemDark = true;
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+
+    const theme = create();
+    expect(theme.dark()).toBe(true);
+
+    theme.toggle();
+    TestBed.tick();
+    expect(theme.dark()).toBe(false);
   });
 });
