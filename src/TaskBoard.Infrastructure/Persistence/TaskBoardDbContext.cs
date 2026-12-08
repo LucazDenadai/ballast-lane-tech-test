@@ -12,6 +12,8 @@ public sealed class TaskBoardDbContext(DbContextOptions<TaskBoardDbContext> opti
 
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
 
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TaskBoardDbContext).Assembly);
 }
