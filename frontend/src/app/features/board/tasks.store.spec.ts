@@ -15,7 +15,7 @@ const task = (id: string, status: Task['status'], dueDate: string | null = null)
 });
 
 describe('TasksStore', () => {
-  const api = { list: vi.fn(), update: vi.fn(), create: vi.fn() };
+  const api = { list: vi.fn(), update: vi.fn(), create: vi.fn(), delete: vi.fn() };
   let store: TasksStore;
 
   beforeEach(() => {
@@ -214,6 +214,56 @@ describe('TasksStore', () => {
     await expect(
       store.save('a', { title: 'T', description: null, status: 'ToDo', dueDate: null }),
     ).rejects.toBeTruthy();
+
+    expect(store.tasks()).toEqual([]);
+  });
+
+  it('removes a task once the API has deleted it', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo'), task('b', 'Done')]);
+    await store.load();
+    let confirmDelete!: () => void;
+    api.delete.mockReturnValue(new Promise<void>((resolve) => (confirmDelete = resolve)));
+
+    const removal = store.delete('a');
+    expect(columnIds()).toEqual([['a'], [], ['b']]);
+    confirmDelete();
+    await removal;
+
+    expect(api.delete).toHaveBeenCalledWith('a');
+    expect(columnIds()).toEqual([[], [], ['b']]);
+  });
+
+  it('keeps the task and rejects with a message when the delete fails', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    api.delete.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
+
+    await expect(store.delete('a')).rejects.toThrow('Something went wrong. Please try again.');
+
+    expect(columnIds()).toEqual([['a'], [], []]);
+  });
+
+  it('treats a task already gone (404) as deleted', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    api.delete.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
+
+    await store.delete('a');
+
+    expect(store.tasks()).toEqual([]);
+  });
+
+  it('never brings a deleted task back when an earlier move answers late', async () => {
+    api.list.mockResolvedValue([task('a', 'ToDo')]);
+    await store.load();
+    let answerMove!: (saved: Task) => void;
+    api.update.mockReturnValue(new Promise((resolve) => (answerMove = resolve)));
+    api.delete.mockResolvedValue(undefined);
+
+    const move = store.move(store.tasks()[0], 'Done');
+    await store.delete('a');
+    answerMove(task('a', 'Done'));
+    await move;
 
     expect(store.tasks()).toEqual([]);
   });

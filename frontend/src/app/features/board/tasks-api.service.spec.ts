@@ -43,6 +43,15 @@ describe('TasksApiService', () => {
     await expect(create).resolves.toMatchObject({ id: '7' });
   });
 
+  it('deletes a task with DELETE', async () => {
+    const remove = api.delete('42');
+    http
+      .expectOne({ method: 'DELETE', url: 'http://tasks/tasks/42' })
+      .flush(null, { status: 204, statusText: 'No Content' });
+
+    await expect(remove).resolves.toBeUndefined();
+  });
+
   it('replaces a task’s editable fields with PUT', async () => {
     const input = { title: 'T', description: null, status: 'Done' as const, dueDate: '2026-12-09' };
 
