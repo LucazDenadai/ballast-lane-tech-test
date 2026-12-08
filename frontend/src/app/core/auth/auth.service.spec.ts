@@ -7,6 +7,7 @@ import { AuthService } from './auth.service';
 import { fakeJwt, inOneHour } from './fake-jwt';
 
 const config = { usersApiUrl: 'http://users', tasksApiUrl: 'http://tasks' };
+const SESSION_HINT = 'taskboard.hasSession';
 
 describe('AuthService', () => {
   let http: HttpTestingController;
@@ -24,16 +25,23 @@ describe('AuthService', () => {
     return TestBed.inject(AuthService);
   }
 
-  beforeEach(() => sessionStorage.clear());
+  const demoToken = () =>
+    fakeJwt({ name: 'Zoë Demo', email: 'demo@taskboard.dev', exp: inOneHour() });
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
   afterEach(() => http.verify());
 
-  it('logs in: stores the token in sessionStorage and exposes the user from its claims', async () => {
+  it('logs in: keeps the token in memory only, with credentials so the refresh cookie is stored', async () => {
     const auth = createService();
-    const token = fakeJwt({ name: 'Zoë Demo', email: 'demo@taskboard.dev', exp: inOneHour() });
+    const token = demoToken();
 
     const login = auth.login('demo@taskboard.dev', 'Kanban#Board2026');
     const request = http.expectOne('http://users/auth/login');
     expect(request.request.method).toBe('POST');
+    expect(request.request.withCredentials).toBe(true);
     expect(request.request.body).toEqual({
       email: 'demo@taskboard.dev',
       password: 'Kanban#Board2026',
@@ -41,34 +49,72 @@ describe('AuthService', () => {
     request.flush({ token, expiresAt: '2026-12-08T12:00:00Z' });
     await login;
 
-    expect(sessionStorage.getItem('taskboard.accessToken')).toBe(token);
     expect(auth.accessToken()).toBe(token);
     expect(auth.user()).toEqual({ name: 'Zoë Demo', email: 'demo@taskboard.dev' });
     expect(auth.isLoggedIn()).toBe(true);
+    expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toContain(token);
+    expect(localStorage.getItem(SESSION_HINT)).toBe('1');
   });
 
-  it('restores the session from sessionStorage after a page reload', () => {
-    sessionStorage.setItem(
-      'taskboard.accessToken',
-      fakeJwt({ name: 'Demo', email: 'd@x.dev', exp: inOneHour() }),
-    );
-
-    expect(createService().isLoggedIn()).toBe(true);
-  });
-
-  it('is not logged in with an expired or malformed token', () => {
-    sessionStorage.setItem(
-      'taskboard.accessToken',
-      fakeJwt({ name: 'Demo', email: 'd@x.dev', exp: 1 }),
-    );
-    const expired = createService();
-    expect(expired.isLoggedIn()).toBe(false);
-    expect(expired.accessToken()).toBeNull();
-    expect(expired.user()).toBeNull();
-
-    TestBed.resetTestingModule();
-    sessionStorage.setItem('taskboard.accessToken', 'not-a-jwt');
+  it('restores the session after a reload through the refresh cookie', async () => {
+    localStorage.setItem(SESSION_HINT, '1');
     const auth = createService();
+    const token = demoToken();
+
+    const restore = auth.restoreSession();
+    const refresh = http.expectOne('http://users/auth/refresh');
+    expect(refresh.request.method).toBe('POST');
+    expect(refresh.request.withCredentials).toBe(true);
+    expect(refresh.request.headers.get('X-TaskBoard-Client')).toBe('1');
+    refresh.flush({ token, expiresAt: '2026-12-08T12:00:00Z' });
+    await restore;
+
+    expect(auth.isLoggedIn()).toBe(true);
+    expect(auth.accessToken()).toBe(token);
+  });
+
+  it('does not call the API on start without a session, so guests see no 401 in the console', async () => {
+    const auth = createService();
+
+    await auth.restoreSession();
+
+    http.expectNone('http://users/auth/refresh');
+    expect(auth.isLoggedIn()).toBe(false);
+  });
+
+  it('forgets the session hint when the refresh is refused', async () => {
+    localStorage.setItem(SESSION_HINT, '1');
+    const auth = createService();
+
+    const restore = auth.restoreSession();
+    http
+      .expectOne('http://users/auth/refresh')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    await restore;
+
+    expect(auth.isLoggedIn()).toBe(false);
+    expect(localStorage.getItem(SESSION_HINT)).toBeNull();
+  });
+
+  it('shares one refresh between callers that ask at the same time', async () => {
+    const auth = createService();
+    const token = demoToken();
+
+    const first = auth.refresh();
+    const second = auth.refresh();
+    http.expectOne('http://users/auth/refresh').flush({ token, expiresAt: '2026-12-08T12:00:00Z' });
+
+    expect(await first).toBe(true);
+    expect(await second).toBe(true);
+  });
+
+  it('is not logged in with a malformed token', async () => {
+    const auth = createService();
+
+    const refresh = auth.refresh();
+    http.expectOne('http://users/auth/refresh').flush({ token: 'not-a-jwt', expiresAt: '' });
+    await refresh;
+
     expect(auth.isLoggedIn()).toBe(false);
     expect(auth.user()).toBeNull();
   });
@@ -93,15 +139,34 @@ describe('AuthService', () => {
     expect(auth.isLoggedIn()).toBe(false);
   });
 
-  it('logs out: forgets the token and goes to the login screen', () => {
-    sessionStorage.setItem('taskboard.accessToken', fakeJwt({ name: 'Demo', exp: inOneHour() }));
+  it('logs out: revokes the refresh cookie, forgets the token and goes to the login screen', async () => {
     const auth = createService();
+    const login = auth.login('demo@taskboard.dev', 'Kanban#Board2026');
+    http.expectOne('http://users/auth/login').flush({ token: demoToken(), expiresAt: '' });
+    await login;
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     auth.logout();
 
-    expect(sessionStorage.getItem('taskboard.accessToken')).toBeNull();
+    const logout = http.expectOne('http://users/auth/logout');
+    expect(logout.request.method).toBe('POST');
+    expect(logout.request.withCredentials).toBe(true);
+    expect(logout.request.headers.get('X-TaskBoard-Client')).toBe('1');
+    logout.flush(null, { status: 204, statusText: 'No Content' });
     expect(auth.isLoggedIn()).toBe(false);
+    expect(localStorage.getItem(SESSION_HINT)).toBeNull();
+    expect(navigate).toHaveBeenCalledWith(['/login']);
+  });
+
+  it('ends an expired session locally, without calling the API', () => {
+    const auth = createService();
+    localStorage.setItem(SESSION_HINT, '1');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    auth.sessionExpired();
+
+    expect(auth.isLoggedIn()).toBe(false);
+    expect(localStorage.getItem(SESSION_HINT)).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/login']);
   });
 });

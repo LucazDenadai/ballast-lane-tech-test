@@ -7,7 +7,11 @@ import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
 
 describe('authInterceptor', () => {
-  const auth = { accessToken: vi.fn<() => string | null>(), logout: vi.fn() };
+  const auth = {
+    accessToken: vi.fn<() => string | null>(),
+    refresh: vi.fn<() => Promise<boolean>>(),
+    sessionExpired: vi.fn(),
+  };
   let http: HttpClient;
   let backend: HttpTestingController;
 
@@ -54,8 +58,26 @@ describe('authInterceptor', () => {
     );
   });
 
-  it('logs out when an API rejects the token with 401', async () => {
+  it('on a 401, refreshes the session once and retries with the new token', async () => {
+    auth.accessToken.mockReturnValueOnce('expired').mockReturnValue('fresh');
+    auth.refresh.mockResolvedValue(true);
+
+    const call = firstValueFrom(http.get('http://tasks/tasks'));
+    backend
+      .expectOne('http://tasks/tasks')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    await vi.waitFor(() => expect(auth.refresh).toHaveBeenCalledTimes(1));
+    const retry = backend.expectOne('http://tasks/tasks');
+    expect(retry.request.headers.get('Authorization')).toBe('Bearer fresh');
+    retry.flush([]);
+
+    await expect(call).resolves.toEqual([]);
+    expect(auth.sessionExpired).not.toHaveBeenCalled();
+  });
+
+  it('ends the session when the refresh is refused', async () => {
     auth.accessToken.mockReturnValue('expired');
+    auth.refresh.mockResolvedValue(false);
 
     const call = firstValueFrom(http.get('http://tasks/tasks'));
     backend
@@ -63,18 +85,31 @@ describe('authInterceptor', () => {
       .flush(null, { status: 401, statusText: 'Unauthorized' });
 
     await expect(call).rejects.toMatchObject({ status: 401 });
-    expect(auth.logout).toHaveBeenCalled();
+    expect(auth.sessionExpired).toHaveBeenCalled();
   });
 
-  it('does not log out on a 401 without a token (a failed login)', async () => {
-    auth.accessToken.mockReturnValue(null);
+  it('leaves the /auth endpoints alone: a failed login or refresh is not retried', async () => {
+    auth.accessToken.mockReturnValue('abc');
 
     const call = firstValueFrom(http.post('http://users/auth/login', {}));
+    const login = backend.expectOne('http://users/auth/login');
+    expect(login.request.headers.has('Authorization')).toBe(false);
+    login.flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    await expect(call).rejects.toMatchObject({ status: 401 });
+    expect(auth.refresh).not.toHaveBeenCalled();
+    expect(auth.sessionExpired).not.toHaveBeenCalled();
+  });
+
+  it('does not refresh on a 401 without a token (a guest)', async () => {
+    auth.accessToken.mockReturnValue(null);
+
+    const call = firstValueFrom(http.get('http://users/users/me'));
     backend
-      .expectOne('http://users/auth/login')
+      .expectOne('http://users/users/me')
       .flush(null, { status: 401, statusText: 'Unauthorized' });
 
     await expect(call).rejects.toMatchObject({ status: 401 });
-    expect(auth.logout).not.toHaveBeenCalled();
+    expect(auth.refresh).not.toHaveBeenCalled();
   });
 });

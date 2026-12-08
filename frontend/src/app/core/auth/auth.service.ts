@@ -63,6 +63,18 @@ export class AuthService {
     );
   }
 
+  restoreSession(): Promise<void> {
+    return Promise.reject(new Error('not implemented'));
+  }
+
+  refresh(): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+
+  sessionExpired(): void {
+    throw new Error('not implemented');
+  }
+
   logout(): void {
     sessionStorage.removeItem(TOKEN_KEY);
     this.token.set(null);
