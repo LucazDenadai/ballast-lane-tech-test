@@ -7,6 +7,7 @@ using TaskBoard.Application.Tasks;
 using TaskBoard.Application.Tasks.CreateTask;
 using TaskBoard.Application.Tasks.GetTask;
 using TaskBoard.Application.Tasks.ListTasks;
+using TaskBoard.Application.Tasks.UpdateTask;
 
 namespace TaskBoard.Tasks.Api.Tasks;
 
@@ -69,6 +70,26 @@ public sealed class TasksController : ControllerBase
         return result.ToActionResult(this, task => Created($"/tasks/{task.Id}", task));
     }
 
+    /// <summary>Edits a task; changing only its status moves it to another column.</summary>
     [HttpPut("{id:guid}")]
-    public IActionResult Update(Guid id, TaskRequest request) => StatusCode(StatusCodes.Status501NotImplemented);
+    [ProducesResponseType<TaskView>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Update(
+        Guid id, TaskRequest request, [FromServices] UpdateTaskHandler handler, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(handler);
+
+        if (User.GetUserId() is not { } ownerId)
+        {
+            return Unauthorized();
+        }
+
+        var command = new UpdateTaskCommand(id, ownerId, request.Title ?? "", request.Description, request.Status, request.DueDate);
+        var result = await handler.HandleAsync(command, cancellationToken);
+
+        return result.ToActionResult(this, Ok);
+    }
 }
