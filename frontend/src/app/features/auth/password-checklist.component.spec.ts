@@ -9,7 +9,11 @@ describe('PasswordChecklistComponent', () => {
     await fixture.whenStable();
     const items = () =>
       Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('li')).map((li) => ({
-        text: li.textContent?.trim(),
+        // The icon's ligature name is not part of the rule's text.
+        text: li.textContent
+          ?.replace(li.querySelector('mat-icon')?.textContent ?? '', '')
+          .replace(/\s+/g, ' ')
+          .trim(),
         met: li.classList.contains('met'),
       }));
 
