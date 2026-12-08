@@ -6,10 +6,13 @@ namespace TaskBoard.Application.Users.SignUp;
 /// </summary>
 public static class PasswordPolicy
 {
+    /// <summary>Counted in UTF-16 code units, like every .NET string length: an emoji counts as two.</summary>
     public const int MinLength = 12;
+
+    /// <summary>Caps the hashing cost of a single request (ADR-0004).</summary>
     public const int MaxLength = 128;
 
-    public const string LengthError = "Use 12 to 128 characters.";
+    public static readonly string LengthError = $"Use {MinLength} to {MaxLength} characters.";
     public const string UpperCaseError = "Add an upper-case letter.";
     public const string LowerCaseError = "Add a lower-case letter.";
     public const string DigitError = "Add a digit.";
