@@ -6,7 +6,7 @@ using TaskBoard.Application.Users.SignUp;
 using TaskBoard.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.AddApiDefaults();
+builder.AddApiDefaults(allowCredentials: true);
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("TaskBoard"));
 builder.Services.AddScoped<SignUpHandler>();
 builder.Services.AddScoped<GetCurrentUserHandler>();

@@ -101,6 +101,31 @@ public sealed class SessionEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task Refresh_WithAnAlreadyRotatedToken_Returns401AndClearsTheCookie()
+    {
+        _refreshTokens.TryRevokeAsync(_stored.Id, Arg.Any<DateTimeOffset>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>()).Returns(false);
+
+        using var response = await PostWithCookieAsync("/auth/refresh", ValidRefreshToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        ShouldBeCleared(RefreshCookieOf(response));
+        await _refreshTokens.Received(1).RevokeAllAsync(_john.Id, Arg.Any<DateTimeOffset>(), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData("/auth/refresh")]
+    [InlineData("/auth/logout")]
+    public async Task RefreshAndLogout_WithoutTheScriptHeader_Return403AndTouchNothing(string path)
+    {
+        // A plain form post from another localhost port is "same site" and would carry the cookie (CSRF).
+        using var response = await PostWithCookieAsync(path, ValidRefreshToken, withScriptHeader: false);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        response.Headers.Contains(HeaderNames.SetCookie).ShouldBeFalse();
+        await _refreshTokens.DidNotReceiveWithAnyArgs().FindByHashAsync(default!, default);
+    }
+
+    [Fact]
     public async Task Logout_WithoutACookie_StillReturns204()
     {
         using var response = await PostWithCookieAsync("/auth/logout", null);
@@ -108,9 +133,14 @@ public sealed class SessionEndpointsTests : IDisposable
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 
-    private async Task<HttpResponseMessage> PostWithCookieAsync(string path, string? refreshToken)
+    private async Task<HttpResponseMessage> PostWithCookieAsync(string path, string? refreshToken, bool withScriptHeader = true)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative));
+        if (withScriptHeader)
+        {
+            request.Headers.Add(AuthController.ScriptHeader, "1");
+        }
+
         if (refreshToken is not null)
         {
             request.Headers.Add("Cookie", $"{RefreshCookie.Name}={refreshToken}");
@@ -127,6 +157,9 @@ public sealed class SessionEndpointsTests : IDisposable
     {
         cookie.Value.ToString().ShouldBeEmpty();
         cookie.Path.ShouldBe("/auth");
+        cookie.HttpOnly.ShouldBeTrue();
+        cookie.Secure.ShouldBeTrue();
+        cookie.SameSite.ShouldBe(SameSiteMode.Strict);
         cookie.Expires.ShouldNotBeNull();
         cookie.Expires.Value.ShouldBeLessThan(DateTimeOffset.UtcNow);
     }
