@@ -17,5 +17,6 @@ export async function loadAppConfig(fetchConfig: typeof fetch = fetch): Promise<
   if (!config.usersApiUrl || !config.tasksApiUrl) {
     throw new Error('config.json must set usersApiUrl and tasksApiUrl');
   }
-  return { usersApiUrl: config.usersApiUrl, tasksApiUrl: config.tasksApiUrl };
+  const trim = (url: string) => url.replace(/\/+$/, '');
+  return { usersApiUrl: trim(config.usersApiUrl), tasksApiUrl: trim(config.tasksApiUrl) };
 }

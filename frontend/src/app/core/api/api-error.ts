@@ -14,6 +14,7 @@ interface ProblemDetails {
 
 const UNREACHABLE = 'The server cannot be reached. Please try again later.';
 const GENERIC = 'Something went wrong. Please try again.';
+const INVALID_FIELDS = 'Please fix the highlighted fields.';
 
 export function toApiError(error: unknown): ApiError {
   if (!(error instanceof HttpErrorResponse)) {
@@ -23,5 +24,8 @@ export function toApiError(error: unknown): ApiError {
     return { message: UNREACHABLE, fields: {} };
   }
   const problem = (error.error ?? {}) as ProblemDetails;
-  return { message: problem.detail ?? problem.title ?? GENERIC, fields: problem.errors ?? {} };
+  if (problem.errors) {
+    return { message: INVALID_FIELDS, fields: problem.errors };
+  }
+  return { message: problem.detail ?? problem.title ?? GENERIC, fields: {} };
 }

@@ -33,8 +33,9 @@ export class AuthService {
     return claims ? { name: claims.name, email: claims.email } : null;
   });
 
+  /** Null once expired, so a dead token is never sent. */
   accessToken(): string | null {
-    return this.token();
+    return this.isLoggedIn() ? this.token() : null;
   }
 
   /** Checked at navigation time, so an expired token counts as logged out. */
