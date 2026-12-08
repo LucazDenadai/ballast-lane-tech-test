@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,11 +10,28 @@ import { isOverdue, STATUSES, Task, TaskStatus } from './task.model';
 /** One task on the board. Presentational: the status selector only emits; the page decides (ADR-0005). */
 @Component({
   selector: 'app-task-card',
-  imports: [DatePipe, MatCardModule, MatFormFieldModule, MatIconModule, MatSelectModule],
+  imports: [
+    DatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatSelectModule,
+  ],
   template: `
     <mat-card appearance="outlined" class="card" [class.is-overdue]="overdue()">
       <mat-card-content>
-        <h3 class="title">{{ task().title }}</h3>
+        <div class="header">
+          <h3 class="title">{{ task().title }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="'Edit ' + task().title"
+            (click)="edit.emit()"
+          >
+            <mat-icon aria-hidden="true">edit</mat-icon>
+          </button>
+        </div>
         @if (task().description) {
           <p class="description">{{ task().description }}</p>
         }
@@ -58,8 +76,18 @@ import { isOverdue, STATUSES, Task, TaskStatus } from './task.model';
       flex-direction: column;
       gap: 8px;
     }
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+      margin: -8px -8px 0 0;
+    }
+    .header button {
+      flex: none;
+    }
     .title {
-      margin: 0;
+      margin: 8px 0 0;
       font: var(--mat-sys-title-medium);
       overflow-wrap: anywhere;
     }
@@ -118,6 +146,7 @@ export class TaskCardComponent {
   /** The user's local date as yyyy-MM-dd. */
   readonly today = input.required<string>();
   readonly statusChange = output<TaskStatus>();
+  readonly edit = output();
 
   protected readonly statuses = STATUSES;
   protected readonly overdue = computed(() => isOverdue(this.task(), this.today()));

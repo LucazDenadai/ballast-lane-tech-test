@@ -134,7 +134,9 @@ describe('BoardPage', () => {
     const { element } = await render();
     dialog.open.mockReturnValue({ afterClosed: () => of(true) });
 
-    element.querySelector<HTMLButtonElement>('button.new-task')!.click();
+    const newTask = element.querySelector<HTMLButtonElement>('button.new-task')!;
+    expect(newTask.querySelector('mat-icon')?.getAttribute('aria-hidden')).toBe('true');
+    newTask.click();
 
     expect(dialog.open).toHaveBeenCalledWith(TaskFormDialogComponent, expect.anything());
     const data = dialog.open.mock.calls[0][1].data as TaskFormDialogData;
