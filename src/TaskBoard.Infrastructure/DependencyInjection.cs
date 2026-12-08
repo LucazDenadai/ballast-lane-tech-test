@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
+using TaskBoard.Application.Tasks;
 using TaskBoard.Application.Users;
 using TaskBoard.Infrastructure.Persistence;
+using TaskBoard.Infrastructure.Persistence.Tasks;
 using TaskBoard.Infrastructure.Persistence.Users;
 using TaskBoard.Infrastructure.Security;
 
@@ -17,6 +19,7 @@ public static class DependencyInjection
         services.AddDbContext<TaskBoardDbContext>(options => options.UseNpgsql(
             connectionString ?? throw new InvalidOperationException("The connection string 'TaskBoard' is missing.")));
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ITaskRepository, TaskRepository>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton(TimeProvider.System);

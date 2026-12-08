@@ -18,4 +18,17 @@ public sealed class MigrationTests(PostgresFixture postgres)
         indexes.ShouldContain("CREATE UNIQUE INDEX pk_users ON public.users USING btree (id)");
         indexes.ShouldContain("CREATE UNIQUE INDEX ix_users_email ON public.users USING btree (email)");
     }
+
+    [Fact]
+    public async Task Migrations_CreateTheTasksTableWithAPrimaryKeyAndAnOwnerIndex()
+    {
+        await using var db = postgres.CreateDbContext();
+
+        var indexes = await db.Database
+            .SqlQueryRaw<string>("SELECT indexdef AS \"Value\" FROM pg_indexes WHERE tablename = 'tasks'")
+            .ToListAsync();
+
+        indexes.ShouldContain("CREATE UNIQUE INDEX pk_tasks ON public.tasks USING btree (id)");
+        indexes.ShouldContain("CREATE INDEX ix_tasks_owner_id ON public.tasks USING btree (owner_id)");
+    }
 }
