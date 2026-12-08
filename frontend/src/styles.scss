@@ -44,3 +44,28 @@ body {
   min-width: 0;
   padding: 0 8px;
 }
+
+// Drag and drop on the board (OPT-07). The preview lives in an overlay outside the page, so it is styled globally.
+app-task-card.cdk-drag:not(.cdk-drag-disabled) {
+  cursor: grab;
+}
+
+.cdk-drag-preview {
+  box-shadow: var(--mat-sys-level3);
+  border-radius: 12px;
+  cursor: grabbing;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drag-animating {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating {
+    transition: none;
+  }
+}

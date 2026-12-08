@@ -1,7 +1,9 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
@@ -226,10 +228,11 @@ describe('BoardPage', () => {
   });
 
   it('lets cards be dragged between the side-by-side columns, but not in tab mode', async () => {
-    const wide = (await render()).element;
+    const { fixture, element: wide } = await render();
+    // The columns must share one drop list group, or cards cannot cross between them.
     expect(
-      wide.querySelector('.columns[cdkdroplistgroup], .columns.cdk-drop-list-group'),
-    ).toBeDefined();
+      fixture.debugElement.query(By.directive(CdkDropListGroup))?.nativeElement.classList,
+    ).toContain('columns');
     expect(wide.querySelector('.cdk-drag-disabled')).toBeNull();
     expect(wide.querySelector('.cdk-drag')).not.toBeNull();
 

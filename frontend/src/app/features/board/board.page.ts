@@ -1,4 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   ChangeDetectionStrategy,
@@ -37,6 +38,7 @@ const NARROW = '(max-width: 767.98px)';
   selector: 'app-board-page',
   imports: [
     BoardColumnComponent,
+    CdkDropListGroup,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
