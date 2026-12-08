@@ -54,6 +54,16 @@ describe('TaskCardComponent', () => {
     expect(edited).toBe(true);
   });
 
+  it('emits remove from its labelled delete button', async () => {
+    const { fixture, element } = await render('2026-12-01');
+    let removed = false;
+    fixture.componentInstance.remove.subscribe(() => (removed = true));
+
+    element.querySelector<HTMLButtonElement>('button[aria-label="Delete Write the ADRs"]')!.click();
+
+    expect(removed).toBe(true);
+  });
+
   it('emits the new status chosen in the selector', async () => {
     const { fixture } = await render('2026-12-01');
     const emitted: string[] = [];
