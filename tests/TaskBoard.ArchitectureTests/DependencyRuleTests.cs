@@ -14,6 +14,8 @@ public class DependencyRuleTests
         ["TaskBoard.Domain"] = [],
         ["TaskBoard.Application"] = ["TaskBoard.Domain"],
         ["TaskBoard.Infrastructure"] = ["TaskBoard.Application"],
+        ["TaskBoard.Api.Shared"] = ["TaskBoard.Application"],
+        ["TaskBoard.Users.Api"] = ["TaskBoard.Api.Shared", "TaskBoard.Infrastructure"],
         ["TaskBoard.Migrator"] = ["TaskBoard.Infrastructure"],
     };
 
