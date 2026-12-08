@@ -4,4 +4,8 @@
     <ProjectReference Include="../TaskBoard.Domain/TaskBoard.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Users/SignUp/common-passwords.txt" LogicalName="common-passwords.txt" />
+  </ItemGroup>
+
 </Project>
