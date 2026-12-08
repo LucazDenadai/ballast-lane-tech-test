@@ -1,10 +1,11 @@
 // Applies the database migrations (ADR-0003); the API hosts never migrate.
-// Seeding the demo data is added in issue #12.
+// With Seed:DemoData = true (Development, Docker Compose) it also seeds the demo account (FR-08).
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
+using TaskBoard.Application.Users;
 using TaskBoard.Infrastructure;
 using TaskBoard.Infrastructure.Persistence;
 
@@ -17,4 +18,12 @@ builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("Ta
 
 using var host = builder.Build();
 await using var scope = host.Services.CreateAsyncScope();
-await scope.ServiceProvider.GetRequiredService<TaskBoardDbContext>().Database.MigrateAsync();
+var services = scope.ServiceProvider;
+var db = services.GetRequiredService<TaskBoardDbContext>();
+
+await db.Database.MigrateAsync();
+
+if (builder.Configuration.GetValue<bool>("Seed:DemoData"))
+{
+    await DemoData.SeedAsync(db, services.GetRequiredService<IPasswordHasher>(), TimeProvider.System, CancellationToken.None);
+}
