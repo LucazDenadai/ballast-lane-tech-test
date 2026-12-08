@@ -1,3 +1,16 @@
 main {
   padding: 16px;
 }
+
+.spacer {
+  flex: 1;
+}
+
+.user-name {
+  min-width: 0; // lets a long name shrink to an ellipsis inside the flex toolbar
+  font: var(--mat-sys-body-medium);
+  margin-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

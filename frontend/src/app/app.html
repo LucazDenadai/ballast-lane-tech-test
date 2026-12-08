@@ -1,4 +1,13 @@
-<mat-toolbar>Task Board</mat-toolbar>
+<header>
+  <mat-toolbar>
+    <span>Task Board</span>
+    @if (auth.user(); as user) {
+      <span class="spacer"></span>
+      <span class="user-name" [title]="user.name">{{ user.name }}</span>
+      <button mat-button type="button" (click)="auth.logout()">Log out</button>
+    }
+  </mat-toolbar>
+</header>
 <main>
   <router-outlet />
 </main>

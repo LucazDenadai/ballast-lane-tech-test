@@ -64,6 +64,7 @@ describe('AuthService', () => {
     const expired = createService();
     expect(expired.isLoggedIn()).toBe(false);
     expect(expired.accessToken()).toBeNull();
+    expect(expired.user()).toBeNull();
 
     TestBed.resetTestingModule();
     sessionStorage.setItem('taskboard.accessToken', 'not-a-jwt');

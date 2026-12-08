@@ -28,9 +28,10 @@ export class AuthService {
   private readonly token = signal(sessionStorage.getItem(TOKEN_KEY));
   private readonly claims = computed(() => readClaims(this.token()));
 
+  /** Expiry is checked when the token changes (login, reload); a token that expires later ends with a 401. */
   readonly user = computed<CurrentUser | null>(() => {
     const claims = this.claims();
-    return claims ? { name: claims.name, email: claims.email } : null;
+    return claims && !isExpired(claims) ? { name: claims.name, email: claims.email } : null;
   });
 
   /** Null once expired, so a dead token is never sent. */
@@ -41,7 +42,7 @@ export class AuthService {
   /** Checked at navigation time, so an expired token counts as logged out. */
   isLoggedIn(): boolean {
     const claims = this.claims();
-    return claims !== null && claims.exp * 1000 > Date.now();
+    return claims !== null && !isExpired(claims);
   }
 
   async login(email: string, password: string): Promise<void> {
@@ -67,6 +68,10 @@ export class AuthService {
     this.token.set(null);
     void this.router.navigate(['/login']);
   }
+}
+
+function isExpired(claims: TokenClaims): boolean {
+  return claims.exp * 1000 <= Date.now();
 }
 
 function readClaims(token: string | null): TokenClaims | null {
