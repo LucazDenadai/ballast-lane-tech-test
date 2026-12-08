@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -19,6 +20,22 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory) : ICla
         document.ShouldContain("\"openapi\"");
         document.ShouldContain("\"securitySchemes\"");
         document.ShouldContain("\"bearer\"");
+    }
+
+    [Theory]
+    [InlineData("/users/me", "get", true)]
+    [InlineData("/users", "post", false)]
+    [InlineData("/auth/login", "post", false)]
+    [InlineData("/auth/refresh", "post", false)]
+    public async Task GetOpenApiDocument_RequiresTheBearerTokenOnlyOnAuthorizedEndpoints(string path, string verb, bool requiresToken)
+    {
+        using var client = CreateClient(enabled: true);
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative)));
+
+        var operation = document.RootElement.GetProperty("paths").GetProperty(path).GetProperty(verb);
+        operation.TryGetProperty("security", out _).ShouldBe(requiresToken);
+        document.RootElement.TryGetProperty("security", out _).ShouldBeFalse();
     }
 
     [Fact]
