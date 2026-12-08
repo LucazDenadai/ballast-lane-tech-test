@@ -1,8 +1,11 @@
+using Microsoft.Extensions.Time.Testing;
+
 using NSubstitute;
 
 using TaskBoard.Application.Common;
 using TaskBoard.Application.Users;
 using TaskBoard.Application.Users.Login;
+using TaskBoard.Application.Users.Sessions;
 using TaskBoard.Domain.Users;
 
 namespace TaskBoard.Application.Tests.Users.Login;
@@ -10,8 +13,10 @@ namespace TaskBoard.Application.Tests.Users.Login;
 public class LoginHandlerTests
 {
     private const string Password = "Kanban#Board2026";
+    private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
 
     private readonly FakeUserRepository _users = new();
+    private readonly FakeRefreshTokenRepository _refreshTokens = new();
     private readonly IPasswordHasher _passwordHasher = Substitute.For<IPasswordHasher>();
     private readonly ITokenService _tokenService = Substitute.For<ITokenService>();
     private readonly AccessToken _token = new("jwt", new DateTimeOffset(2026, 12, 8, 10, 15, 0, TimeSpan.Zero));
@@ -23,17 +28,21 @@ public class LoginHandlerTests
         _users.Users.Add(_john);
         _passwordHasher.Verify("john-hash", Password).Returns(true);
         _tokenService.CreateAccessToken(_john).Returns(_token);
-        _handler = new LoginHandler(_users, _passwordHasher, _tokenService);
+        _handler = new LoginHandler(
+            _users, _passwordHasher, new SessionIssuer(_tokenService, new FakeTimeProvider(Now)), _refreshTokens);
     }
 
     [Theory]
     [InlineData("john@example.com")]
     [InlineData(" JOHN@example.com ")]
-    public async Task HandleAsync_WithTheRightPassword_ReturnsAnAccessToken(string email)
+    public async Task HandleAsync_WithTheRightPassword_ReturnsAnAccessTokenAndAStoredRefreshToken(string email)
     {
         var result = await _handler.HandleAsync(new LoginCommand(email, Password), CancellationToken.None);
 
-        result.Value.ShouldBe(_token);
+        result.Value!.AccessToken.ShouldBe(_token);
+        var stored = _refreshTokens.Tokens.ShouldHaveSingleItem();
+        stored.UserId.ShouldBe(_john.Id);
+        stored.TokenHash.ShouldBe(SessionIssuer.Hash(result.Value.RefreshToken));
     }
 
     [Fact]
@@ -43,6 +52,7 @@ public class LoginHandlerTests
 
         result.Error.ShouldBe(new UnauthorizedError(LoginHandler.InvalidCredentialsError));
         _tokenService.DidNotReceiveWithAnyArgs().CreateAccessToken(default!);
+        _refreshTokens.Tokens.ShouldBeEmpty();
     }
 
     [Fact]
@@ -51,6 +61,7 @@ public class LoginHandlerTests
         var result = await _handler.HandleAsync(new LoginCommand("mary@example.com", Password), CancellationToken.None);
 
         result.Error.ShouldBe(new UnauthorizedError(LoginHandler.InvalidCredentialsError));
+        _refreshTokens.Tokens.ShouldBeEmpty();
     }
 
     [Fact]
