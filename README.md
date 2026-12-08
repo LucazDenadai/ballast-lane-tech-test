@@ -122,6 +122,8 @@ docs/                        requirements, matrix, ADRs
 | [`docs/adr/0004-authentication.md`](docs/adr/0004-authentication.md) | ADR-0004: JWT access tokens, refresh tokens in PostgreSQL, password policy and hashing. |
 | [`docs/adr/0005-frontend.md`](docs/adr/0005-frontend.md) | ADR-0005: Angular with signals, Angular Material and the CDK; structure and screens. |
 | [`docs/adr/0006-testing-strategy.md`](docs/adr/0006-testing-strategy.md) | ADR-0006: test per layer, Testcontainers for data access, TDD workflow, coverage. |
+| [`docs/adr/0007-api-documentation.md`](docs/adr/0007-api-documentation.md) | ADR-0007: Swagger UI over the built-in OpenAPI document, in Development and in the Docker demo. |
+| [`docs/adr/0008-integration-tests.md`](docs/adr/0008-integration-tests.md) | ADR-0008: integration tests of both APIs against a real PostgreSQL. |
 | [`docs/genai.md`](docs/genai.md) | How GenAI (Claude Code) was used: the prompt, representative output, validation, corrections and edge cases. |
 | [`docs/presentation.md`](docs/presentation.md) | The live presentation: timed outline, talking points with ADR links, demo script and likely code-review questions. |
 | [`docs/security.md`](docs/security.md) | Security checks: dependency scanning in CI, the OWASP ZAP baseline results, and the OWASP API Security Top 10 mapped to code and tests. |
