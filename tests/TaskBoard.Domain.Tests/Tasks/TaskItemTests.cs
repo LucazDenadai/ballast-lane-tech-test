@@ -52,6 +52,35 @@ public class TaskItemTests
     }
 
     [Fact]
+    public void Update_ReplacesTheEditableFieldsAndRefreshesUpdatedAt()
+    {
+        var task = TaskItem.Create(Owner, "Old", "Old text", TaskItemStatus.ToDo, null, Now);
+        var later = Now.AddHours(1);
+
+        task.Update("  New ", " ", TaskItemStatus.Done, new DateOnly(2026, 12, 31), later);
+
+        task.Title.ShouldBe("New");
+        task.Description.ShouldBeNull();
+        task.Status.ShouldBe(TaskItemStatus.Done);
+        task.DueDate.ShouldBe(new DateOnly(2026, 12, 31));
+        task.UpdatedAt.ShouldBe(later);
+        task.CreatedAt.ShouldBe(Now);
+        task.OwnerId.ShouldBe(Owner);
+    }
+
+    [Fact]
+    public void Update_WithInvalidData_ThrowsAndChangesNothing()
+    {
+        var task = TaskItem.Create(Owner, "Title", null, TaskItemStatus.ToDo, null, Now);
+
+        Should.Throw<ArgumentException>(() => task.Update(" ", null, TaskItemStatus.Done, null, Now.AddHours(1)));
+
+        task.Title.ShouldBe("Title");
+        task.Status.ShouldBe(TaskItemStatus.ToDo);
+        task.UpdatedAt.ShouldBe(Now);
+    }
+
+    [Fact]
     public void Create_WithInvalidData_Throws()
     {
         Should.Throw<ArgumentException>(() => TaskItem.Create(Owner, " ", null, TaskItemStatus.ToDo, null, Now));

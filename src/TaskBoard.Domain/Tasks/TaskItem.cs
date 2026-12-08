@@ -62,6 +62,18 @@ public sealed class TaskItem
         return new TaskItem(Guid.CreateVersion7(), ownerId, title.Trim(), Normalize(description), status, dueDate, now, now);
     }
 
+    /// <summary>Replaces the editable fields, keeping the invariants, and refreshes <see cref="UpdatedAt"/>.</summary>
+    public void Update(string title, string? description, TaskItemStatus status, DateOnly? dueDate, DateTimeOffset now)
+    {
+        Guard(title, description, status);
+
+        Title = title.Trim();
+        Description = Normalize(description);
+        Status = status;
+        DueDate = dueDate;
+        UpdatedAt = now;
+    }
+
     private static void Guard(string title, string? description, TaskItemStatus status)
     {
         if (!IsValidTitle(title))

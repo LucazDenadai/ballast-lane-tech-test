@@ -12,4 +12,7 @@ public interface ITaskRepository
 
     /// <summary>The task, or <c>null</c> when it does not exist or belongs to someone else.</summary>
     Task<TaskItem?> FindAsync(Guid id, Guid ownerId, CancellationToken cancellationToken);
+
+    /// <summary>Saves the changes made to a task returned by <see cref="FindAsync"/>.</summary>
+    Task UpdateAsync(TaskItem task, CancellationToken cancellationToken);
 }

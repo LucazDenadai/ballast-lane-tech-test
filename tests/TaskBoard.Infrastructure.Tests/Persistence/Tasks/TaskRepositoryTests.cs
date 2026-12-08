@@ -93,6 +93,28 @@ public sealed class TaskRepositoryTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task UpdateAsync_SavesTheChangesOfAFoundTask()
+    {
+        var task = await AddAsync(_owner.Id, "Old", null, Now);
+
+        await using (var db = postgres.CreateDbContext())
+        {
+            var repository = new TaskRepository(db);
+            var found = (await repository.FindAsync(task.Id, _owner.Id, CancellationToken.None)).ShouldNotBeNull();
+            found.Update("New", "Text", TaskItemStatus.Done, new DateOnly(2026, 12, 31), Now.AddHours(1));
+            await repository.UpdateAsync(found, CancellationToken.None);
+        }
+
+        await using var readDb = postgres.CreateDbContext();
+        var stored = await readDb.Tasks.SingleAsync();
+        stored.Title.ShouldBe("New");
+        stored.Description.ShouldBe("Text");
+        stored.Status.ShouldBe(TaskItemStatus.Done);
+        stored.DueDate.ShouldBe(new DateOnly(2026, 12, 31));
+        stored.UpdatedAt.ShouldBe(Now.AddHours(1));
+    }
+
+    [Fact]
     public async Task AddAsync_ForAnOwnerThatDoesNotExist_IsRejectedByTheForeignKey()
     {
         await using var db = postgres.CreateDbContext();
