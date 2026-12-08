@@ -20,14 +20,15 @@ export const STATUSES: readonly { status: TaskStatus; title: string }[] = [
   { status: 'Done', title: 'Done' },
 ];
 
-/** Due date first (earliest first, none last), then creation date (ADR-0001). ISO strings sort as text. */
+/** Due date first (earliest first, none last), then creation date (ADR-0001).
+ * Due dates are yyyy-MM-dd, so they sort as text; timestamps are compared as instants. */
 export function byBoardOrder(a: Task, b: Task): number {
   if (a.dueDate !== b.dueDate) {
     if (a.dueDate === null) return 1;
     if (b.dueDate === null) return -1;
     return a.dueDate < b.dueDate ? -1 : 1;
   }
-  return a.createdAt.localeCompare(b.createdAt);
+  return Date.parse(a.createdAt) - Date.parse(b.createdAt);
 }
 
 /** OPT-08: due before today and not done. `today` is the user's local date as yyyy-MM-dd. */

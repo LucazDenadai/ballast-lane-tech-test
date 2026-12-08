@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { toApiError } from '../../core/api/api-error';
 import { byBoardOrder, STATUSES, Task, TaskStatus } from './task.model';
@@ -34,14 +35,35 @@ export class TasksStore {
     }
   }
 
-  /** Optimistic: the card moves at once; if the API refuses, it goes back and the message is thrown. */
+  /** Per task, the number of the latest move: an older move's answer or rollback must not undo a newer one. */
+  private readonly latestMove = new Map<string, number>();
+
+  /**
+   * Optimistic: the card moves at once; if the API refuses, its status goes back and the message is thrown.
+   * The other fields come from the store's current copy, so a stale card never undoes a recent edit.
+   */
   async move(task: Task, status: TaskStatus): Promise<void> {
-    this.replace({ ...task, status });
+    const current = this.tasks().find((t) => t.id === task.id);
+    if (!current || current.status === status) {
+      return;
+    }
+    const move = (this.latestMove.get(task.id) ?? 0) + 1;
+    this.latestMove.set(task.id, move);
+    const isLatest = () => this.latestMove.get(task.id) === move;
+
+    this.replace({ ...current, status });
     try {
-      const { title, description, dueDate } = task;
-      this.replace(await this.api.update(task.id, { title, description, status, dueDate }));
+      const { title, description, dueDate } = current;
+      const saved = await this.api.update(task.id, { title, description, status, dueDate });
+      if (isLatest()) {
+        this.replace(saved);
+      }
     } catch (error) {
-      this.replace(task);
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.tasks.update((tasks) => tasks.filter((t) => t.id !== task.id));
+      } else if (isLatest()) {
+        this.replace({ ...current });
+      }
       throw new Error(toApiError(error).message, { cause: error });
     }
   }
