@@ -121,7 +121,7 @@ Say: the 401 comes from `[Authorize]`; the owner id is read from the token's cla
 
 ## 5. Testing and TDD
 
-- **363 tests.** Backend 232: Architecture 10, Domain 39, Application 66, Infrastructure 38 (real PostgreSQL via Testcontainers), Users API 39 and Tasks API 33 (in-memory hosts with `WebApplicationFactory` and test doubles for the use cases' ports), Integration 7 (both APIs against a real PostgreSQL, ADR-0008). Frontend: 131 Vitest unit and component tests.
+- **365 tests.** Backend 234: Architecture 10, Domain 39, Application 68, Infrastructure 38 (real PostgreSQL via Testcontainers), Users API 39 and Tasks API 33 (in-memory hosts with `WebApplicationFactory` and test doubles for the use cases' ports), Integration 7 (both APIs against a real PostgreSQL, ADR-0008). Frontend: 131 Vitest unit and component tests.
 - **TDD shows in the history:** `git log --oneline | grep -E "\((red|green)\)"`. The failing test is committed first, then the code (64 red commits).
 - **Honest note:** one "green" commit (`8cd509d`) went in with a test still failing. The next commit fixed it, and PR #79 says so.
 - **Done means** no build warnings (warnings are errors), `dotnet format` clean, all tests green, frontend lint and tests green, and an empty browser console.
