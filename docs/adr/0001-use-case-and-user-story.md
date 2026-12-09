@@ -51,7 +51,7 @@ Acceptance scenarios (detailed in the implementation issues):
 | `Title` | text | Required; trimmed; 1–200 characters. |
 | `Description` | text | Optional; up to 2000 characters. |
 | `Status` | enum | `ToDo`, `InProgress`, `Done`; defaults to `ToDo`; any transition is allowed. |
-| `DueDate` | date (no time) | Optional. When set or changed, it cannot be earlier than today. An unchanged past due date does not block other edits. |
+| `DueDate` | date (no time) | Optional. When set or changed, it cannot be earlier than today. The API has no user time zone, so "today" is the date in UTC-12: a date is rejected only once it is over everywhere, and the user's local today is always accepted (#126). An unchanged past due date does not block other edits. |
 | `OwnerId` | identifier | Required; always the authenticated user; never taken from the request body. |
 | `CreatedAt`, `UpdatedAt` | timestamp (UTC) | Set by the system. |
 

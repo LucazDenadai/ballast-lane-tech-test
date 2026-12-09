@@ -32,9 +32,12 @@ internal sealed class TaskFieldErrors
         return AddIf(!valid, "status", StatusError);
     }
 
-    /// <summary>"Today" is the UTC date of <paramref name="now"/>: the API has no user time zone.</summary>
+    /// <summary>
+    /// The API has no user time zone, so a date is "earlier than today" only once it is over everywhere:
+    /// before the date in UTC-12, the last time zone to leave it (ADR-0001, #126).
+    /// </summary>
     public TaskFieldErrors DueDate(DateOnly? dueDate, DateTimeOffset now) =>
-        AddIf(dueDate < DateOnly.FromDateTime(now.UtcDateTime), "dueDate", DueDateError);
+        AddIf(dueDate < DateOnly.FromDateTime(now.UtcDateTime.AddHours(-12)), "dueDate", DueDateError);
 
     public ValidationError ToError() => new(_fields);
 
