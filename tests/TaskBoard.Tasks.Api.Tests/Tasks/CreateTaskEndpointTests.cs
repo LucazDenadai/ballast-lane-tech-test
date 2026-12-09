@@ -65,6 +65,19 @@ public sealed class CreateTaskEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task PostTasks_WithMalformedJson_Returns400WithoutInternalTypeNames()
+    {
+        using var content = new StringContent("""{"title":"x","dueDate":"not a date"}""", System.Text.Encoding.UTF8, "application/json");
+
+        using var response = await _client.PostAsync(TasksUri, content);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var body = await response.Content.ReadAsStringAsync();
+        body.ShouldContain("dueDate");
+        body.ShouldNotContain("TaskBoard.");
+    }
+
+    [Fact]
     public async Task PostTasks_WithInvalidFields_Returns400NamingEachField()
     {
         var yesterday = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
