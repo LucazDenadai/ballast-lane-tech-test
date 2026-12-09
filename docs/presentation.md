@@ -1,6 +1,6 @@
 # Presentation and demo script
 
-The plan for the live presentation (FR-10): about **15 minutes** of talk and demo, then the panel's code review. I screen-share the GitHub repository and the running app. Each section lists what to show and what to say.
+The plan for the live presentation (FR-10): about **15 minutes** of talk and demo, then the panel's code review. I screen-share the slides ([`slides/task-board.pdf`](slides/task-board.pdf)), the GitHub repository and the running app. The deck's last slide before questions offers a short live feature (#116) only if the panel has time. Each section lists what to show and what to say.
 
 | # | Section | Time | Show |
 |---|---|---|---|
@@ -121,8 +121,8 @@ Say: the 401 comes from `[Authorize]`; the owner id is read from the token's cla
 
 ## 5. Testing and TDD
 
-- **280 tests.** Backend: 159 in one project per layer, plus architecture tests. Architecture 10, Domain 30, Application 50, Infrastructure 30 (real PostgreSQL via Testcontainers), Users API 19 and Tasks API 20 (in-memory hosts with `WebApplicationFactory` and test doubles for the use cases' ports). Frontend: 121 Vitest unit and component tests.
-- **TDD shows in the history:** `git log --oneline | grep -E "\((red|green)\)"`. The failing test is committed first, then the code (50 red commits).
+- **361 tests.** Backend 230: Architecture 10, Domain 39, Application 65, Infrastructure 38 (real PostgreSQL via Testcontainers), Users API 39 and Tasks API 32 (in-memory hosts with `WebApplicationFactory` and test doubles for the use cases' ports), Integration 7 (both APIs against a real PostgreSQL, ADR-0008). Frontend: 131 Vitest unit and component tests.
+- **TDD shows in the history:** `git log --oneline | grep -E "\((red|green)\)"`. The failing test is committed first, then the code (62 red commits).
 - **Honest note:** one "green" commit (`8cd509d`) went in with a test still failing. The next commit fixed it, and PR #79 says so.
 - **Done means** no build warnings (warnings are errors), `dotnet format` clean, all tests green, frontend lint and tests green, and an empty browser console.
 - **Beyond unit tests:** every PR got an independent review (the finding → resolution table at the end of each PR), and every UI feature was checked in a real browser against the real APIs.

@@ -1,6 +1,6 @@
 # Presentation slides
 
-`task-board.pdf` is the deck for the live presentation; `index.html` is its source (16 slides of 1280×720). The talk track and demo commands are in [`../presentation.md`](../presentation.md).
+`task-board.pdf` is the deck for the live presentation; `index.html` is its source (17 slides of 1280×720). The talk track and demo commands are in [`../presentation.md`](../presentation.md).
 
 Rebuild the PDF after editing `index.html`, from the repository root (Git Bash on Windows; on macOS or Linux use your Chrome or Edge binary):
 
