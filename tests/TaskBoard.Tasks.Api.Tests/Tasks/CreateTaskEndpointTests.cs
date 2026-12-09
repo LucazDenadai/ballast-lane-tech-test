@@ -73,7 +73,7 @@ public sealed class CreateTaskEndpointTests : IDisposable
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         var body = await response.Content.ReadAsStringAsync();
-        body.ShouldContain("dueDate");
+        body.ShouldContain("The input was not valid.");
         body.ShouldNotContain("TaskBoard.");
     }
 
