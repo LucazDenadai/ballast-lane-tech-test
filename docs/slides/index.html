@@ -109,14 +109,17 @@
       </ul>
     </div>
     <div>
-      <h2>Scope discipline</h2>
+      <h2>From the PDF to a checklist</h2>
+      <p class="small muted" style="margin:0 0 12px">I split the exercise text into 50 numbered items in <code>docs/requirements-matrix.md</code>.</p>
       <table>
-        <tr><th>Kind</th><th>Meaning</th></tr>
-        <tr><td><span class="tag">FR / TR</span></td><td>What the PDF says <i>must</i> or <i>should</i></td></tr>
-        <tr><td><span class="tag amber">A-01…A-11</span></td><td>Ambiguities, turned into <b>questions</b>, not assumptions</td></tr>
-        <tr><td><span class="tag green">OPT</span></td><td>Extras, built only after everything mandatory was done</td></tr>
+        <tr><th>Items</th><th>What I did with them</th></tr>
+        <tr><td><span class="tag" style="white-space:nowrap">10 FR · 16 TR</span></td><td>Mandatory: the PDF says <i>must</i> or <i>should</i>. Each one points to the ADR that covers it</td></tr>
+        <tr><td><span class="tag amber">11 A</span></td><td>Unclear points. Each became a <b>question</b>, answered in an ADR</td></tr>
+        <tr><td><span class="tag green">13 OPT</span></td><td>Extras, only after all the mandatory items were done</td></tr>
       </table>
-      <p class="small muted" style="margin-top:14px">Every requirement has an ID in <code>docs/requirements-matrix.md</code> and points to what resolves it.</p>
+      <div class="card soft" style="margin-top:14px">
+        <p style="margin:0"><b>Example, A-03:</b> “a second API”: a separate service or just another controller? → <b>ADR-0002</b>: two API hosts, Users and Tasks.</p>
+      </div>
     </div>
   </div>
   <div class="footer"><span>Task Board</span><span>3</span></div>
