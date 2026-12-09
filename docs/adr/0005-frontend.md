@@ -36,7 +36,7 @@ State: **services with signals** vs. NgRx (too much ceremony for one entity) vs.
 ```
 frontend/src/app/
   core/          app-wide singletons
-    auth/          AuthService (session, token), authInterceptor (Bearer header, 401 → logout),
+    auth/          AuthService (session, token), authInterceptor (Bearer header, 401 → refresh once and retry, then logout; OPT-09),
                    authGuard, guestGuard
     api/           API base URLs from runtime config, ProblemDetails → error mapping
   features/

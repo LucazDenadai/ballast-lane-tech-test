@@ -201,7 +201,7 @@ public async Task HandleAsync_WithAnotherUsersTaskOrAnUnknownId_ReturnsNotFound(
 
 No AI output was trusted because it looked right. Each layer of checking caught something the one before it missed (see section 5):
 
-1. **Tests written first.** The failing test is committed before the code (50 `(red)` commits in the history), so the code is checked against intent, not against itself. A test that passes straight away is a warning sign and gets a second look.
+1. **Tests written first.** The failing test is committed before the code (62 `(red)` commits in the history), so the code is checked against intent, not against itself. A test that passes straight away is a warning sign and gets a second look.
 2. **The compiler as reviewer.** Warnings are errors and the .NET analyzers are on, together with `dotnet format --verify-no-changes`. They caught an obsolete Testcontainers API and analyzer violations (CA1000, CA1711) in generated code, before it was ever committed, which is why no commit shows them.
 3. **Architecture tests.** The dependency rule is a test: each `.csproj`'s project, package and framework references are checked against an allowlist, so a reference that crosses a layer fails the tests.
 4. **Real infrastructure.** Repository tests run against PostgreSQL in Testcontainers, not an in-memory fake, so EF translation and unique indexes are really exercised.
@@ -242,7 +242,7 @@ Pattern: the AI was reliable at structure and boilerplate, and weakest at **conc
 - Every query filters by owner. Another user's task returns **404, like a missing one**, so ids cannot be probed. There is a test for each handler.
 - Passwords are hashed with ASP.NET Core Identity's hasher. The policy (length, character classes, not containing the email, not a common password) is enforced in the Application layer and mirrored in the frontend checklist, counted the same way (UTF-16 units).
 - Login gives the same message and the same timing for an unknown email and a wrong password.
-- The frontend sends the token only to the configured API origins and logs out on a 401. CORS allows only the configured origin; the Compose test showed another origin refused.
+- The frontend sends the token only to the configured API origins; on a 401 it refreshes the session once through the refresh cookie and retries, and ends the session only if that refresh is refused. CORS allows only the configured origin; the Compose test showed another origin refused.
 
 **Validation**
 - Two levels. Entity invariants throw, because breaking them is a bug. Use-case validation returns all field errors at once as `ValidationProblemDetails`, so the form can highlight every field.
