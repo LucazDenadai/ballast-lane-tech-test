@@ -201,7 +201,7 @@ public async Task HandleAsync_WithAnotherUsersTaskOrAnUnknownId_ReturnsNotFound(
 
 No AI output was trusted because it looked right. Each layer of checking caught something the one before it missed (see section 5):
 
-1. **Tests written first.** The failing test is committed before the code (62 `(red)` commits in the history), so the code is checked against intent, not against itself. A test that passes straight away is a warning sign and gets a second look.
+1. **Tests written first.** The failing test is committed before the code (63 `(red)` commits in the history), so the code is checked against intent, not against itself. A test that passes straight away is a warning sign and gets a second look.
 2. **The compiler as reviewer.** Warnings are errors and the .NET analyzers are on, together with `dotnet format --verify-no-changes`. They caught an obsolete Testcontainers API and analyzer violations (CA1000, CA1711) in generated code, before it was ever committed, which is why no commit shows them.
 3. **Architecture tests.** The dependency rule is a test: each `.csproj`'s project, package and framework references are checked against an allowlist, so a reference that crosses a layer fails the tests.
 4. **Real infrastructure.** Repository tests run against PostgreSQL in Testcontainers, not an in-memory fake, so EF translation and unique indexes are really exercised.
