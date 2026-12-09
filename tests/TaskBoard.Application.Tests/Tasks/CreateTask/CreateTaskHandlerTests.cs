@@ -78,6 +78,19 @@ public class CreateTaskHandlerTests
     }
 
     [Theory]
+    [InlineData(11, 59, true)]
+    [InlineData(12, 0, false)]
+    public async Task HandleAsync_WithYesterdayInUtc_AcceptsItUntilItIsOverInUtcMinus12(int hour, int minute, bool accepted)
+    {
+        var handler = new CreateTaskHandler(_tasks, new FakeTimeProvider(new DateTimeOffset(2026, 12, 8, hour, minute, 0, TimeSpan.Zero)));
+
+        var result = await handler.HandleAsync(
+            new CreateTaskCommand(Owner, "Edge", null, null, new DateOnly(2026, 12, 7)), CancellationToken.None);
+
+        result.IsSuccess.ShouldBe(accepted);
+    }
+
+    [Theory]
     [InlineData("1")]
     [InlineData("todo")]
     public async Task HandleAsync_AcceptsOnlyTheExactStatusNames(string status)
