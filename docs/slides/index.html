@@ -179,7 +179,7 @@
   <div class="footer"><span>Task Board</span><span>5</span></div>
 </section>
 
-<!-- 7. Rules the agent always reads -->
+<!-- 6. Rules the agent always reads -->
 <section class="slide">
   <p class="kicker">2 · How I built it</p>
   <h1>Context first, short prompts later</h1>
@@ -210,7 +210,7 @@
   <div class="footer"><span>Task Board</span><span>6</span></div>
 </section>
 
-<!-- 8. Issues and PRs -->
+<!-- 7. Issues and PRs -->
 <section class="slide">
   <p class="kicker">2 · How I built it</p>
   <h1>GitHub issues and small pull requests</h1>
@@ -243,7 +243,7 @@ Blocked by: #99 (entity and migration)</pre>
   <div class="footer"><span>Task Board</span><span>7</span></div>
 </section>
 
-<!-- 9. The life of one change -->
+<!-- 8. The life of one change -->
 <section class="slide">
   <p class="kicker">2 · How I built it</p>
   <h1>The life of one change</h1>
@@ -264,7 +264,7 @@ Blocked by: #99 (entity and migration)</pre>
   <div class="footer"><span>Task Board</span><span>8</span></div>
 </section>
 
-<!-- 10. System architecture -->
+<!-- 9. System architecture -->
 <section class="slide">
   <p class="kicker">3 · Architecture</p>
   <h1>Two APIs, one database, a separate Migrator</h1>
@@ -301,7 +301,7 @@ Blocked by: #99 (entity and migration)</pre>
   <div class="footer"><span>Task Board</span><span>9</span></div>
 </section>
 
-<!-- 11. Clean Architecture -->
+<!-- 10. Clean Architecture -->
 <section class="slide">
   <p class="kicker">3 · Architecture</p>
   <h1>Clean Architecture — enforced, not just intended</h1>
@@ -326,7 +326,7 @@ Blocked by: #99 (entity and migration)</pre>
   <div class="footer"><span>Task Board</span><span>10</span></div>
 </section>
 
-<!-- Frontend -->
+<!-- 11. Frontend -->
 <section class="slide">
   <p class="kicker">3 · Architecture</p>
   <h1>The frontend — Angular with signals</h1>
@@ -334,7 +334,7 @@ Blocked by: #99 (entity and migration)</pre>
     <div>
       <h2>Structure and state</h2>
       <ul>
-        <li><code>core/</code> (auth, API config) · <code>features/</code> (auth, board) · <code>shared/</code></li>
+        <li><code>core/</code> (auth, API config, theme) · <code>features/</code> (auth, board) · <code>shared/</code></li>
         <li><b>Smart pages, presentational components</b>: <code>input()</code> / <code>output()</code>, <code>OnPush</code></li>
         <li><code>TasksStore</code> (signals) is the <b>only caller</b> of the Tasks API; columns are computed signals</li>
         <li>Typed reactive forms mirror the server rules; the server's <code>ValidationProblemDetails</code> land on the same fields</li>
@@ -390,7 +390,7 @@ Blocked by: #99 (entity and migration)</pre>
   <p class="kicker">4 · Quality</p>
   <h1>Quality in numbers</h1>
   <div class="grid4">
-    <div class="card soft"><div class="stat">360+</div><div class="stat-label">tests: 230 backend, 131 frontend</div></div>
+    <div class="card soft"><div class="stat">360+</div><div class="stat-label">tests: 231 backend, 131 frontend</div></div>
     <div class="card soft"><div class="stat">96.9%</div><div class="stat-label">backend line coverage (Application 100%)</div></div>
     <div class="card soft"><div class="stat">90.6%</div><div class="stat-label">frontend line coverage</div></div>
     <div class="card soft"><div class="stat" style="color:var(--green)">0</div><div class="stat-label">new SonarQube Cloud issues; quality gate passed (PR #115)</div></div>
