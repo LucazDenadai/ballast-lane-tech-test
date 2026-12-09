@@ -58,7 +58,7 @@ public class UpdateTaskHandlerTests
     public async Task HandleAsync_ChangingTheDueDateToBeforeToday_NamesTheDueDate()
     {
         var result = await _handler.HandleAsync(
-            new UpdateTaskCommand(_task.Id, Me, "Title", null, "ToDo", new DateOnly(2026, 12, 7)), CancellationToken.None);
+            new UpdateTaskCommand(_task.Id, Me, "Title", null, "ToDo", new DateOnly(2026, 12, 6)), CancellationToken.None);
 
         result.Error.ShouldBeOfType<ValidationError>().Fields.Keys.ShouldBe(["dueDate"]);
         _tasks.Updated.ShouldBeEmpty();
