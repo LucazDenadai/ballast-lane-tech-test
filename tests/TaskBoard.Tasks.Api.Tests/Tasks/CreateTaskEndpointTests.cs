@@ -80,10 +80,10 @@ public sealed class CreateTaskEndpointTests : IDisposable
     [Fact]
     public async Task PostTasks_WithInvalidFields_Returns400NamingEachField()
     {
-        var yesterday = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+        var overEverywhere = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2);
 
         using var response = await _client.PostAsJsonAsync(
-            TasksUri, new { title = " ", description = new string('a', 2001), status = "Blocked", dueDate = yesterday });
+            TasksUri, new { title = " ", description = new string('a', 2001), status = "Blocked", dueDate = overEverywhere });
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();

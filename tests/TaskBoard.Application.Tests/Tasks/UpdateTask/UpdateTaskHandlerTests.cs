@@ -8,7 +8,8 @@ namespace TaskBoard.Application.Tests.Tasks.UpdateTask;
 
 public class UpdateTaskHandlerTests
 {
-    // "Today" is 2026-12-08 (UTC); the task was created a week earlier, with a due date now in the past.
+    // 2026-12-08 10:00 UTC: 2026-12-07 is still today in UTC-12, so the first date over everywhere is 2026-12-06.
+    // The task was created a week earlier, with a due date now in the past.
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly PastDueDate = new(2026, 12, 3);
     private static readonly Guid Me = Guid.CreateVersion7();
@@ -58,7 +59,7 @@ public class UpdateTaskHandlerTests
     public async Task HandleAsync_ChangingTheDueDateToBeforeToday_NamesTheDueDate()
     {
         var result = await _handler.HandleAsync(
-            new UpdateTaskCommand(_task.Id, Me, "Title", null, "ToDo", new DateOnly(2026, 12, 7)), CancellationToken.None);
+            new UpdateTaskCommand(_task.Id, Me, "Title", null, "ToDo", new DateOnly(2026, 12, 6)), CancellationToken.None);
 
         result.Error.ShouldBeOfType<ValidationError>().Fields.Keys.ShouldBe(["dueDate"]);
         _tasks.Updated.ShouldBeEmpty();

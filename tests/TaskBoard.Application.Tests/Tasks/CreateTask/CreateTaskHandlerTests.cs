@@ -9,7 +9,7 @@ namespace TaskBoard.Application.Tests.Tasks.CreateTask;
 
 public class CreateTaskHandlerTests
 {
-    // 2026-12-08 in UTC: "today" for the due date rule.
+    // 2026-12-08 10:00 UTC: 2026-12-07 is still today in UTC-12, so the first date over everywhere is 2026-12-06.
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
     private static readonly Guid Owner = Guid.CreateVersion7();
 
@@ -47,7 +47,7 @@ public class CreateTaskHandlerTests
     [Fact]
     public async Task HandleAsync_WithInvalidFields_ReturnsAnErrorForEachFieldAndStoresNothing()
     {
-        var command = new CreateTaskCommand(Owner, " ", new string('a', 2001), "Blocked", new DateOnly(2026, 12, 7));
+        var command = new CreateTaskCommand(Owner, " ", new string('a', 2001), "Blocked", new DateOnly(2026, 12, 6));
 
         var result = await _handler.HandleAsync(command, CancellationToken.None);
 
@@ -60,9 +60,34 @@ public class CreateTaskHandlerTests
     public async Task HandleAsync_WithADueDateBeforeToday_NamesTheDueDate()
     {
         var result = await _handler.HandleAsync(
-            new CreateTaskCommand(Owner, "Late", null, null, new DateOnly(2026, 12, 7)), CancellationToken.None);
+            new CreateTaskCommand(Owner, "Late", null, null, new DateOnly(2026, 12, 6)), CancellationToken.None);
 
         result.Error.ShouldBeOfType<ValidationError>().Fields.Keys.ShouldBe(["dueDate"]);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithTodayWestOfUtcAfterUtcMidnight_StoresIt()
+    {
+        // 23:00 on 2026-12-08 in Brazil (UTC-3) is already 2026-12-09 in UTC (#126).
+        var handler = new CreateTaskHandler(_tasks, new FakeTimeProvider(new DateTimeOffset(2026, 12, 9, 2, 0, 0, TimeSpan.Zero)));
+
+        var result = await handler.HandleAsync(
+            new CreateTaskCommand(Owner, "Tonight", null, null, new DateOnly(2026, 12, 8)), CancellationToken.None);
+
+        result.Value.DueDate.ShouldBe(new DateOnly(2026, 12, 8));
+    }
+
+    [Theory]
+    [InlineData(11, 59, true)]
+    [InlineData(12, 0, false)]
+    public async Task HandleAsync_WithYesterdayInUtc_AcceptsItUntilItIsOverInUtcMinus12(int hour, int minute, bool accepted)
+    {
+        var handler = new CreateTaskHandler(_tasks, new FakeTimeProvider(new DateTimeOffset(2026, 12, 8, hour, minute, 0, TimeSpan.Zero)));
+
+        var result = await handler.HandleAsync(
+            new CreateTaskCommand(Owner, "Edge", null, null, new DateOnly(2026, 12, 7)), CancellationToken.None);
+
+        result.IsSuccess.ShouldBe(accepted);
     }
 
     [Theory]
