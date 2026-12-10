@@ -28,7 +28,8 @@ public static class ApiDefaults
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        builder.Services.AddControllers();
+        // A malformed body still names the field, but never our internal type names (ADR-0002: public messages only).
+        builder.Services.AddControllers().AddJsonOptions(json => json.AllowInputFormatterExceptionMessages = false);
         builder.Services.AddProblemDetails();
         builder.Services.AddJwtAuthentication();
         builder.Services.AddHealthChecks();
