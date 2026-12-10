@@ -37,10 +37,11 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType<AccessToken>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<IActionResult> Refresh([FromServices] RefreshSessionHandler handler, CancellationToken cancellationToken)
+    public async Task<IActionResult> Refresh(
+        [FromServices] RefreshSessionHandler handler, [FromHeader(Name = ScriptHeader)] string? client, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(handler);
-        if (!Request.Headers.ContainsKey(ScriptHeader))
+        if (client is null)
         {
             return MissingScriptHeader();
         }
@@ -58,10 +59,11 @@ public sealed class AuthController : ControllerBase
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<IActionResult> Logout([FromServices] LogoutHandler handler, CancellationToken cancellationToken)
+    public async Task<IActionResult> Logout(
+        [FromServices] LogoutHandler handler, [FromHeader(Name = ScriptHeader)] string? client, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(handler);
-        if (!Request.Headers.ContainsKey(ScriptHeader))
+        if (client is null)
         {
             return MissingScriptHeader();
         }

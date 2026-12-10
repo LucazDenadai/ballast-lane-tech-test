@@ -95,7 +95,7 @@ describe('BoardPage', () => {
     store.loading.set(true);
     await fixture.whenStable();
 
-    expect(element.querySelector('[role="status"]')?.textContent).toContain('Loading tasks');
+    expect(element.querySelector('output')?.textContent).toContain('Loading tasks');
     expect(element.querySelectorAll('.skeleton-column')).toHaveLength(3);
     expect(element.querySelectorAll('.skeleton-card').length).toBeGreaterThanOrEqual(3);
     // The placeholders are decoration: screen readers hear only the status text.
@@ -104,14 +104,14 @@ describe('BoardPage', () => {
 
   it('keeps the status region in the page, so filling it is announced (OPT-12)', async () => {
     const { fixture, element } = await render();
-    const status = element.querySelector('[role="status"]');
+    const status = element.querySelector('output');
     expect(status).not.toBeNull();
     expect(status?.textContent?.trim()).toBe('');
 
     store.loading.set(true);
     await fixture.whenStable();
 
-    expect(element.querySelector('[role="status"]')).toBe(status);
+    expect(element.querySelector('output')).toBe(status);
     expect(status?.textContent).toContain('Loading tasks');
   });
 

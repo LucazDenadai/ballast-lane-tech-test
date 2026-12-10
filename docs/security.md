@@ -11,6 +11,21 @@ Every pull request runs both checks; a High or Critical finding fails the build 
 | `dotnet list package --vulnerable --include-transitive` | No vulnerable packages |
 | `npm audit --audit-level=high` | 0 high/critical; 7 moderate, all in dev-only lint tooling (`typescript-eslint`), not shipped to the browser |
 
+## Static analysis (SonarQube Cloud)
+
+Every push to `main` and every pull request from this repository is analysed by [SonarQube Cloud](https://sonarcloud.io/project/overview?id=LucazDenadai_ballast-lane-tech-test): bugs, code smells, security hotspots and the test coverage of both stacks. A failed quality gate fails the CI job (#113).
+
+Findings triaged instead of changed (ignored in `SonarQube.Analysis.xml`):
+
+| Rule | Where | Why it is ignored |
+|---|---|---|
+| S2068 hard-coded password | `tests/**`, `DemoData.cs` | Test inputs, and the demo account whose password the README publishes on purpose. |
+| S2325 make `DisposeAsync` static | `tests/**` | It implements xUnit's `IAsyncLifetime`; it cannot be static. |
+| S8970 null-forgiving operator | all C# files | The rule says nullable warnings are off, but `Directory.Build.props` turns them on for every project. |
+| S1135 TODO comment | `Application/Tasks` | It matches the status name `ToDo` in doc comments; there are no TODOs. |
+| S1192 repeated literal | `tests/**` | A test reads better with its inputs written out. |
+| S107 eight parameters | `TaskItem.cs` | The private constructor that rebuilds a task from its eight fields. |
+
 ## OWASP ZAP baseline scan
 
 Passive scan (`zap-baseline.py`, image `ghcr.io/zaproxy/zaproxy:stable`) against the Docker Compose stack:

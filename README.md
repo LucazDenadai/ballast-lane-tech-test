@@ -1,5 +1,7 @@
 # Ballast Lane — .NET Technical Interview Exercise
 
+[![CI](https://github.com/LucazDenadai/ballast-lane-tech-test/actions/workflows/ci.yml/badge.svg)](https://github.com/LucazDenadai/ballast-lane-tech-test/actions/workflows/ci.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=LucazDenadai_ballast-lane-tech-test&metric=alert_status)](https://sonarcloud.io/project/overview?id=LucazDenadai_ballast-lane-tech-test) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=LucazDenadai_ballast-lane-tech-test&metric=coverage)](https://sonarcloud.io/project/overview?id=LucazDenadai_ballast-lane-tech-test)
+
 **Task Board**: a personal kanban board. Users sign up, log in and manage their own tasks: create, view, edit, move between *To do*, *In progress* and *Done*, and delete. Built with ASP.NET Web API (Clean Architecture), PostgreSQL, JWT authentication and an Angular frontend, test-first.
 
 ## User story
@@ -75,8 +77,14 @@ dotnet build -warnaserror
 dotnet format --verify-no-changes
 
 # Frontend: unit and component tests (Vitest), lint and Prettier
-cd frontend && npm test -- --watch=false && npm run lint
+(cd frontend && npm test -- --watch=false && npm run lint)
+
+# Coverage (ADR-0006): Cobertura files per test project, and frontend/coverage/ (HTML + lcov)
+dotnet test --collect "XPlat Code Coverage"
+(cd frontend && npm test -- --watch=false --coverage)
 ```
+
+CI also sends both to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=LucazDenadai_ballast-lane-tech-test), whose quality gate must pass ([security.md](docs/security.md)).
 
 "Done" for every change: `dotnet build` with no warnings, `dotnet format --verify-no-changes` and `dotnet test` green; frontend lint and tests green; no warnings in the browser console. Testing strategy: [ADR-0006](docs/adr/0006-testing-strategy.md) and [ADR-0008](docs/adr/0008-integration-tests.md).
 

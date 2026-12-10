@@ -1,3 +1,5 @@
+import { trimEnd } from '../../shared/strings';
+
 /** Test helper: an unsigned JWT with the claims the Users API puts in its tokens (ADR-0004). */
 export function fakeJwt(claims: {
   sub?: string;
@@ -6,10 +8,12 @@ export function fakeJwt(claims: {
   exp?: number;
 }): string {
   const encode = (value: object) =>
-    btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
+    trimEnd(
+      btoa(String.fromCodePoint(...new TextEncoder().encode(JSON.stringify(value))))
+        .replaceAll('+', '-')
+        .replaceAll('/', '_'),
+      '=',
+    );
   return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode(claims)}.signature`;
 }
 

@@ -1,3 +1,4 @@
+import { trimEnd } from '../../shared/strings';
 import { InjectionToken } from '@angular/core';
 
 /** API base URLs, read at startup from public/config.json so one build runs locally and in Docker (ADR-0005). */
@@ -17,6 +18,8 @@ export async function loadAppConfig(fetchConfig: typeof fetch = fetch): Promise<
   if (!config.usersApiUrl || !config.tasksApiUrl) {
     throw new Error('config.json must set usersApiUrl and tasksApiUrl');
   }
-  const trim = (url: string) => url.replace(/\/+$/, '');
-  return { usersApiUrl: trim(config.usersApiUrl), tasksApiUrl: trim(config.tasksApiUrl) };
+  return {
+    usersApiUrl: trimEnd(config.usersApiUrl, '/'),
+    tasksApiUrl: trimEnd(config.tasksApiUrl, '/'),
+  };
 }
