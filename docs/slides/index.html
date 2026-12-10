@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task Board — how I think, build and ship</title>
+<!-- Source of docs/slides/task-board.pdf. Rebuild: see docs/slides/README.md. -->
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --ink: #0f1b2d; --muted: #5b6b80; --line: #d9e1ea; --bg: #ffffff; --soft: #f3f6fa;
+    --accent: #1f6feb; --accent-soft: #e7f0ff; --green: #1a7f37; --green-soft: #e6f4ea;
+    --red: #cf222e; --red-soft: #fdecee; --amber: #9a6700; --amber-soft: #fff5d6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: #888; }
+  .slide {
+    width: 1280px; height: 720px; background: var(--bg); position: relative; overflow: hidden;
+    padding: 56px 72px 48px; page-break-after: always; break-after: page; margin: 0 auto 24px;
+    display: flex; flex-direction: column;
+  }
+  @media print { body { background: none; } .slide { margin: 0; } }
+  .slide::before { content: ""; position: absolute; left: 0; top: 0; width: 8px; height: 100%; background: var(--accent); }
+  .kicker { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 22px; font-weight: 700; }
+  h2 { font-size: 20px; margin: 0 0 10px; }
+  p, li { font-size: 19px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 22px; }
+  li { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 15px; }
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--soft); padding: 1px 6px; border-radius: 4px; }
+  .footer { position: absolute; left: 72px; right: 72px; bottom: 20px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; flex: 1; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: #fff; }
+  .card.soft { background: var(--soft); border-color: transparent; }
+  .card h2 { font-size: 18px; }
+  .card p, .card li { font-size: 16px; margin: 0 0 6px; }
+  .stat { font-size: 44px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 15px; color: var(--muted); margin-top: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+  /* flow of steps */
+  .flow { display: flex; align-items: stretch; gap: 0; }
+  .step { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px; background: #fff; position: relative; }
+  .step b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .step span { font-size: 13px; color: var(--muted); line-height: 1.35; display: block; }
+  .step code { font-size: 12px; }
+  .arrow { width: 22px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; flex: none; }
+  .phase { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  /* title slide */
+  .title { background: var(--ink); color: #fff; justify-content: center; }
+  .title::before { background: var(--accent); }
+  .title h1 { font-size: 56px; margin-bottom: 14px; }
+  .title p { color: #b8c4d6; font-size: 22px; margin: 0; }
+  .title .kicker { color: #7fb0ff; }
+  .title .footer { color: #8b9ab0; }
+  pre { margin: 0; font-family: "Cascadia Code", Consolas, monospace; font-size: 13.5px; line-height: 1.5; background: var(--soft); border-radius: 10px; padding: 14px 16px; white-space: pre-wrap; }
+  .layers { display: flex; flex-direction: column; gap: 10px; }
+  .layer { border-radius: 10px; padding: 12px 16px; font-size: 16px; }
+  .layer b { font-size: 17px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide title">
+  <p class="kicker">Ballast Lane · .NET technical exercise</p>
+  <h1>Task Board</h1>
+  <p>How I thought it through, how I built it with AI, and how I ship a feature.</p>
+  <p style="margin-top:36px;font-size:18px">ASP.NET Web API · Clean Architecture · PostgreSQL · JWT · Angular</p>
+  <div class="footer"><span>github.com/LucazDenadai/ballast-lane-tech-test</span><span>December 2026</span></div>
+</section>
+
+<!-- 2. Agenda -->
+<section class="slide">
+  <p class="kicker">Agenda</p>
+  <h1>What I will show</h1>
+  <div class="grid3" style="margin-top:8px">
+    <div class="card soft"><span class="tag">1</span><h2 style="margin-top:10px">How I thought</h2><p>From the PDF to a requirements matrix, questions and decisions (ADRs) before any code.</p></div>
+    <div class="card soft"><span class="tag">2</span><h2 style="margin-top:10px">How I built it</h2><p>My skills life cycle with Claude Code, GitHub issues, small PRs, TDD and reviews.</p></div>
+    <div class="card soft"><span class="tag">3</span><h2 style="margin-top:10px">Architecture</h2><p>Two APIs, Clean Architecture enforced by tests, the security model.</p></div>
+    <div class="card soft"><span class="tag">4</span><h2 style="margin-top:10px">Quality</h2><p>Tests, coverage, CI, SonarQube Cloud and what the AI got wrong.</p></div>
+    <div class="card soft"><span class="tag">5</span><h2 style="margin-top:10px">Demo</h2><p>The app and the API: authorized vs not authorized.</p></div>
+    <div class="card" style="border-color:var(--accent)"><span class="tag green">live</span><h2 style="margin-top:10px">A new feature, together</h2><p>Due-date notifications (#116): decide, test first, build, review.</p></div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>2</span></div>
+</section>
+
+<!-- 3. Problem and user story -->
+<section class="slide">
+  <p class="kicker">1 · How I thought</p>
+  <h1>The problem I chose</h1>
+  <div class="grid2">
+    <div>
+      <div class="card soft" style="margin-bottom:18px">
+        <p style="margin:0;font-size:20px;line-height:1.5"><i>“As a busy professional, I want to sign up, log in and manage my own tasks on a board — creating, viewing, editing, moving between statuses and deleting them — so that I can see at a glance what is pending, in progress and done, and what is due soon.”</i></p>
+      </div>
+      <ul>
+        <li>The exercise leaves the records open: a <b>personal task board</b> reuses the task API the GenAI section asks for — <b>one domain for both parts</b>.</li>
+        <li>Each user sees <b>only their own</b> tasks.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>From the PDF to a checklist</h2>
+      <p class="small muted" style="margin:0 0 12px">I split the exercise text into 50 numbered items in <code>docs/requirements-matrix.md</code>.</p>
+      <table>
+        <tr><th>Items</th><th>What I did with them</th></tr>
+        <tr><td><span class="tag" style="white-space:nowrap">10 FR · 16 TR</span></td><td>Mandatory: the PDF says <i>must</i> or <i>should</i>. Each one points to the ADR that covers it</td></tr>
+        <tr><td><span class="tag amber">11 A</span></td><td>Unclear points. Each became a <b>question</b>, answered in an ADR</td></tr>
+        <tr><td><span class="tag green">13 OPT</span></td><td>Extras, only after all the mandatory items were done</td></tr>
+      </table>
+      <div class="card soft" style="margin-top:14px">
+        <p style="margin:0"><b>Example, A-03:</b> “a second API”: a separate service or just another controller? → <b>ADR-0002</b>: two API hosts, Users and Tasks.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>3</span></div>
+</section>
+
+<!-- 4. Decisions before code -->
+<section class="slide">
+  <p class="kicker">1 · How I thought</p>
+  <h1>Decisions before code: 8 ADRs</h1>
+  <div class="flow" style="margin-bottom:24px">
+    <div class="step"><b>PDF</b><span>Original text kept verbatim</span></div><div class="arrow">→</div>
+    <div class="step"><b>Matrix</b><span>FR, TR, A, OPT IDs</span></div><div class="arrow">→</div>
+    <div class="step"><b>Questions</b><span>Each ambiguity asked, answered by me</span></div><div class="arrow">→</div>
+    <div class="step"><b>ADR</b><span>Options, decision, consequences</span></div><div class="arrow">→</div>
+    <div class="step" style="border-color:var(--accent)"><b>Accepted</b><span>Only then code that touches it</span></div>
+  </div>
+  <div class="grid4">
+    <div class="card"><span class="tag">0001</span><p style="margin-top:8px"><b>Use case</b>, user story, task rules</p></div>
+    <div class="card"><span class="tag">0002</span><p style="margin-top:8px"><b>Architecture</b>: layers, two API hosts, REST</p></div>
+    <div class="card"><span class="tag">0003</span><p style="margin-top:8px"><b>Data</b>: PostgreSQL, EF Core, Migrator</p></div>
+    <div class="card"><span class="tag">0004</span><p style="margin-top:8px"><b>Auth</b>: JWT, refresh tokens, passwords</p></div>
+    <div class="card"><span class="tag">0005</span><p style="margin-top:8px"><b>Frontend</b>: Angular signals, Material</p></div>
+    <div class="card"><span class="tag">0006</span><p style="margin-top:8px"><b>Testing</b>: per layer, TDD, coverage</p></div>
+    <div class="card"><span class="tag">0007</span><p style="margin-top:8px"><b>API docs</b>: Swagger UI</p></div>
+    <div class="card"><span class="tag">0008</span><p style="margin-top:8px"><b>Integration tests</b>: real DB</p></div>
+  </div>
+  <p class="small muted" style="margin-top:18px">Rule: never two accepted ADRs that contradict each other — a replaced one is marked <i>superseded</i>.</p>
+  <div class="footer"><span>Task Board</span><span>4</span></div>
+</section>
+
+<!-- 5. Skills life cycle -->
+<section class="slide">
+  <p class="kicker">2 · How I built it</p>
+  <h1>My skills life cycle with Claude Code</h1>
+  <div class="phase">Understand</div>
+  <div class="flow">
+    <div class="step"><b>/wayfinder</b><span>Map the big decisions</span></div><div class="arrow">→</div>
+    <div class="step"><b>/grill-with-docs</b><span>Interview me on each ambiguity → ADR + glossary</span></div><div class="arrow">→</div>
+    <div class="step"><b>/research</b><span>Official docs, not memory</span></div><div class="arrow">→</div>
+    <div class="step"><b>/prototype</b><span>When only running code can answer</span></div>
+  </div>
+  <div class="phase">Plan</div>
+  <div class="flow">
+    <div class="step"><b>/codebase-design</b><span>Modules and interfaces</span></div><div class="arrow">→</div>
+    <div class="step"><b>/to-spec</b><span>A spec from the ADRs</span></div><div class="arrow">→</div>
+    <div class="step"><b>/to-tickets</b><span>GitHub issues: Gherkin + blockers</span></div>
+  </div>
+  <div class="phase">Build and ship</div>
+  <div class="flow">
+    <div class="step"><b>/implement</b><span>One issue at a time</span></div><div class="arrow">→</div>
+    <div class="step"><b>/tdd</b><span>Red commit, then green</span></div><div class="arrow">→</div>
+    <div class="step"><b>/ponytail</b><span>Smallest complete change</span></div><div class="arrow">→</div>
+    <div class="step" style="border-color:var(--accent)"><b>/thermo-nuclear-code-quality-review</b><span>Independent reviewer on every PR; <code>/security-review</code> on auth</span></div><div class="arrow">→</div>
+    <div class="step"><b>/pr · /retro · /handoff</b><span>PR text, lessons, next session</span></div>
+  </div>
+  <p class="small muted" style="margin-top:16px">The table of which skill for which moment lives in <code>CLAUDE.md</code>, so the agent reads it every session.</p>
+  <div class="footer"><span>Task Board</span><span>5</span></div>
+</section>
+
+<!-- 6. Rules the agent always reads -->
+<section class="slide">
+  <p class="kicker">2 · How I built it</p>
+  <h1>Context first, short prompts later</h1>
+  <div class="grid2">
+    <div>
+      <p>A single prompt can scaffold an API, but it cannot carry the decisions a reviewer will question. So the decisions live <b>in the repository</b>:</p>
+      <ul>
+        <li><b>ADRs</b> — what and why</li>
+        <li><b>CLAUDE.md</b> — rules for every session</li>
+        <li><b>Issues</b> — Gherkin acceptance criteria</li>
+      </ul>
+      <p>With that in place my day-to-day prompts were short (“next issue”, “yes”) and the output stayed constrained.</p>
+    </div>
+    <div class="card soft">
+      <h2>CLAUDE.md — the non-negotiables</h2>
+      <ul class="small" style="padding-left:18px">
+        <li>Architecture before code; ambiguity becomes a question</li>
+        <li>Clean Architecture: dependencies point inward</li>
+        <li>TDD: the failing test is committed first</li>
+        <li>All I/O <code>async</code> with a <code>CancellationToken</code></li>
+        <li>Clients get <code>ProblemDetails</code>; details go to the log</li>
+        <li>Warnings are errors; <code>dotnet format</code> clean</li>
+        <li>Small PRs (5–10 files), each reviewed before merge</li>
+        <li>Everything in the repository in English</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>6</span></div>
+</section>
+
+<!-- 7. Issues and PRs -->
+<section class="slide">
+  <p class="kicker">2 · How I built it</p>
+  <h1>GitHub issues and small pull requests</h1>
+  <div class="grid2">
+    <div>
+      <pre>Feature: refresh tokens (adapted from #18)
+
+Given a session whose refresh token was rotated
+When the old token is presented again
+Then every session of that user is revoked
+And the API answers 401
+
+Blocked by: #99 (entity and migration)</pre>
+      <p class="small muted" style="margin-top:10px">Every issue: acceptance criteria in Gherkin, its blockers, native sub-issues for bigger slices, triage labels.</p>
+    </div>
+    <div>
+      <div class="grid2" style="gap:14px;flex:none">
+        <div class="card soft"><div class="stat">51</div><div class="stat-label">issues</div></div>
+        <div class="card soft"><div class="stat">69</div><div class="stat-label">pull requests merged</div></div>
+      </div>
+      <h2 style="margin-top:20px">Every PR ends with this table</h2>
+      <table>
+        <tr><th>Finding</th><th>Resolution</th></tr>
+        <tr><td>Two tabs refreshing at once looked like token theft and logged the user out</td><td>Web Locks: one refresh at a time across tabs</td></tr>
+        <tr><td>Missing CSRF protection on <code>/auth/refresh</code></td><td>Required <code>X-TaskBoard-Client</code> header</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:10px">Findings are fixed in the same PR, or become a new issue.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>7</span></div>
+</section>
+
+<!-- 8. The life of one change -->
+<section class="slide">
+  <p class="kicker">2 · How I built it</p>
+  <h1>The life of one change</h1>
+  <div class="flow" style="margin-top:12px">
+    <div class="step"><b>Issue</b><span>Gherkin criteria, blockers</span></div><div class="arrow">→</div>
+    <div class="step"><b>Branch</b><span>One issue, one small PR</span></div><div class="arrow">→</div>
+    <div class="step" style="background:var(--red-soft);border-color:transparent"><b>test: (red)</b><span>Failing test committed first</span></div><div class="arrow">→</div>
+    <div class="step" style="background:var(--green-soft);border-color:transparent"><b>feat: (green)</b><span>Smallest code that passes</span></div><div class="arrow">→</div>
+    <div class="step"><b>Review</b><span>Independent subagent reads the diff against the ADRs</span></div><div class="arrow">→</div>
+    <div class="step"><b>CI</b><span>Build, format, tests, vulnerable packages, Sonar gate</span></div><div class="arrow">→</div>
+    <div class="step" style="border-color:var(--accent)"><b>Merge</b><span>Issue closed by the PR</span></div>
+  </div>
+  <div class="grid3" style="margin-top:34px">
+    <div class="card soft"><div class="stat">73</div><div class="stat-label"><code>test:</code> commits — the history shows TDD</div></div>
+    <div class="card soft"><div class="stat">0</div><div class="stat-label">build warnings allowed (warnings are errors)</div></div>
+    <div class="card soft"><div class="stat">1</div><div class="stat-label">honest slip: a “green” commit with a failing test, disclosed in PR #79</div></div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>8</span></div>
+</section>
+
+<!-- 9. System architecture -->
+<section class="slide">
+  <p class="kicker">3 · Architecture</p>
+  <h1>Two APIs, one database, a separate Migrator</h1>
+  <svg viewBox="0 0 1136 330" width="1136" height="330" font-family="Segoe UI, sans-serif" style="margin-top:4px">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5b6b80"/></marker></defs>
+    <rect x="10" y="115" width="230" height="100" rx="12" fill="#e7f0ff" stroke="#1f6feb"/>
+    <text x="125" y="155" text-anchor="middle" font-size="19" font-weight="700" fill="#0f1b2d">Angular SPA</text>
+    <text x="125" y="182" text-anchor="middle" font-size="14" fill="#5b6b80">nginx · :4200 · token in memory</text>
+    <rect x="440" y="30" width="270" height="100" rx="12" fill="#fff" stroke="#d9e1ea"/>
+    <text x="575" y="70" text-anchor="middle" font-size="19" font-weight="700" fill="#0f1b2d">Users API :5101</text>
+    <text x="575" y="96" text-anchor="middle" font-size="14" fill="#5b6b80">sign-up · login · refresh · logout</text>
+    <rect x="440" y="200" width="270" height="100" rx="12" fill="#fff" stroke="#d9e1ea"/>
+    <text x="575" y="240" text-anchor="middle" font-size="19" font-weight="700" fill="#0f1b2d">Tasks API :5102</text>
+    <text x="575" y="266" text-anchor="middle" font-size="14" fill="#5b6b80">task CRUD · validates the JWT</text>
+    <rect x="900" y="115" width="220" height="100" rx="12" fill="#f3f6fa" stroke="#5b6b80"/>
+    <text x="1010" y="160" text-anchor="middle" font-size="19" font-weight="700" fill="#0f1b2d">PostgreSQL 18</text>
+    <text x="1010" y="186" text-anchor="middle" font-size="14" fill="#5b6b80">users · tasks · refresh_tokens</text>
+    <rect x="900" y="10" width="220" height="62" rx="12" fill="#fff" stroke="#d9e1ea" stroke-dasharray="5 4"/>
+    <text x="1010" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#0f1b2d">Migrator</text>
+    <text x="1010" y="58" text-anchor="middle" font-size="13" fill="#5b6b80">migrations + demo seed, then exits</text>
+    <path d="M240 140 L436 85" stroke="#5b6b80" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="262" y="168" font-size="13" fill="#5b6b80">login · HttpOnly refresh cookie</text>
+    <path d="M240 190 L436 245" stroke="#5b6b80" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="300" y="258" font-size="13" fill="#5b6b80">Bearer JWT</text>
+    <path d="M710 80 L896 150" stroke="#5b6b80" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <path d="M710 250 L896 180" stroke="#5b6b80" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <path d="M1010 72 L1010 111" stroke="#5b6b80" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  </svg>
+  <div class="grid3" style="margin-top:6px">
+    <p class="small"><b>Why two APIs?</b> The exercise asks for a separate sign-up/login API. JWTs let the Tasks API trust it without calling it.</p>
+    <p class="small"><b>Shared setup</b> in <code>Api.Shared</code>: ProblemDetails, CORS, JWT validation, security headers, health, Swagger.</p>
+    <p class="small"><b>The APIs never change the schema:</b> starting an API can never migrate production by accident.</p>
+  </div>
+  <div class="footer"><span>Task Board</span><span>9</span></div>
+</section>
+
+<!-- 10. Clean Architecture -->
+<section class="slide">
+  <p class="kicker">3 · Architecture</p>
+  <h1>Clean Architecture — enforced, not just intended</h1>
+  <div class="grid2">
+    <div class="layers">
+      <div class="layer" style="background:#f3f6fa"><b>API hosts</b> — controllers speak HTTP only</div>
+      <div class="layer" style="background:#f3f6fa"><b>Infrastructure</b> — EF Core, hashing, JWT issuing, migrations</div>
+      <div class="layer" style="background:var(--accent-soft)"><b>Application</b> — use cases, ports (<code>ITaskRepository</code>), validation, <code>Result&lt;T&gt;</code></div>
+      <div class="layer" style="background:var(--accent);color:#fff"><b>Domain</b> — entities and invariants, no framework</div>
+      <p class="small muted" style="margin-top:6px">Dependencies point inward. Ports are declared where they are used and implemented outward.</p>
+    </div>
+    <div>
+      <h2>How it is guaranteed</h2>
+      <ul>
+        <li><b>Architecture tests</b> check every <code>.csproj</code> against an allowlist of references — a forbidden reference fails CI.</li>
+        <li>I proved the first version was weak with a <b>mutation check</b>: it stayed green with a forbidden reference, so it was rewritten.</li>
+        <li><b>Expected failures are values</b> (<code>Result&lt;T&gt;</code> → 400/404/409); exceptions only for bugs → a generic 500, details in the log.</li>
+        <li>Another user's task is a <b>404, not 403</b>: ids cannot be probed.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>10</span></div>
+</section>
+
+<!-- 11. Frontend -->
+<section class="slide">
+  <p class="kicker">3 · Architecture</p>
+  <h1>The frontend — Angular with signals</h1>
+  <div class="grid2">
+    <div>
+      <h2>Structure and state</h2>
+      <ul>
+        <li><code>core/</code> (auth, API config, theme) · <code>features/</code> (auth, board) · <code>shared/</code></li>
+        <li><b>Smart pages, presentational components</b>: <code>input()</code> / <code>output()</code>, <code>OnPush</code></li>
+        <li><code>TasksStore</code> (signals) is the <b>only caller</b> of the Tasks API; columns are computed signals</li>
+        <li>Typed reactive forms mirror the server rules; the server's <code>ValidationProblemDetails</code> land on the same fields</li>
+        <li>API URLs from a runtime <code>config.json</code>: one build for local and Docker</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Behaviour</h2>
+      <ul>
+        <li><b>Move is optimistic</b> with rollback; <b>delete waits</b> for the API — a delete that "un-happens" is worse</li>
+        <li>A per-task change counter: a slow answer never overwrites a newer edit</li>
+        <li>Interceptor: Bearer only to our APIs; a 401 refreshes once and retries (Web Locks across tabs)</li>
+        <li><b>Accessible</b>: status selector as the keyboard path, live-region announcements, <code>alertdialog</code> for delete</li>
+        <li>Responsive: tabs below 768 px; dark mode; CSP with <code>script-src 'self'</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>11</span></div>
+</section>
+
+<!-- 12. Security -->
+<section class="slide">
+  <p class="kicker">3 · Architecture</p>
+  <h1>The security model</h1>
+  <div class="grid3">
+    <div class="card"><h2>Sessions</h2>
+      <ul class="small" style="padding-left:18px">
+        <li>Access JWT (15 min) <b>in memory only</b></li>
+        <li>Refresh token: <b>HttpOnly, Secure, SameSite=Strict</b> cookie on <code>/auth</code>; only its SHA-256 is stored</li>
+        <li>Rotated on every use; <b>reuse revokes every session</b></li>
+        <li>CSRF: a custom header forces a CORS preflight</li>
+      </ul></div>
+    <div class="card"><h2>Accounts and data</h2>
+      <ul class="small" style="padding-left:18px">
+        <li>PBKDF2 hashing (ASP.NET Core Identity hasher)</li>
+        <li>Password policy shared by server and UI checklist</li>
+        <li>Login takes <b>the same time</b> for unknown emails — no account enumeration</li>
+        <li>Owner id only from the token; every query filters by it</li>
+      </ul></div>
+    <div class="card"><h2>Checked by tools</h2>
+      <ul class="small" style="padding-left:18px">
+        <li>Vulnerable NuGet / npm packages fail CI</li>
+        <li><b>OWASP ZAP</b> baseline scan; CSP and security headers</li>
+        <li><b>OWASP API Top 10</b> mapped to code and tests</li>
+        <li><b>SonarQube Cloud</b> quality gate in CI (PR #114)</li>
+      </ul></div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>12</span></div>
+</section>
+
+<!-- 13. Quality in numbers -->
+<section class="slide">
+  <p class="kicker">4 · Quality</p>
+  <h1>Quality in numbers</h1>
+  <div class="grid4">
+    <div class="card soft"><div class="stat">360+</div><div class="stat-label">tests: 234 backend, 131 frontend</div></div>
+    <div class="card soft"><div class="stat">96.9%</div><div class="stat-label">backend line coverage (Application 100%)</div></div>
+    <div class="card soft"><div class="stat">90.6%</div><div class="stat-label">frontend line coverage</div></div>
+    <div class="card soft"><div class="stat" style="color:var(--green)">0</div><div class="stat-label">new SonarQube Cloud issues; quality gate passed (PR #115)</div></div>
+  </div>
+  <table style="margin-top:26px">
+    <tr><th>Layer</th><th>How it is tested</th></tr>
+    <tr><td>Domain, Application</td><td>Unit tests, TDD, <code>FakeTimeProvider</code> for every date rule</td></tr>
+    <tr><td>Data access</td><td>Real PostgreSQL in Testcontainers — mappings, constraints and migrations really run</td></tr>
+    <tr><td>API endpoints</td><td>In-memory hosts (<code>WebApplicationFactory</code>) with the real auth pipeline</td></tr>
+    <tr><td>Integration</td><td>Both APIs + real database, nothing faked; shown to fail on two deliberately broken rules</td></tr>
+    <tr><td>Frontend</td><td>Vitest unit and component tests; every UI change also checked in a real browser</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:12px">Coverage is a signal, not the goal: the uncovered lines are defensive guards no real flow reaches.</p>
+  <div class="footer"><span>Task Board</span><span>13</span></div>
+</section>
+
+<!-- 14. GenAI -->
+<section class="slide">
+  <p class="kicker">4 · Quality</p>
+  <h1>Where the AI was strong — and where it was not</h1>
+  <div class="grid2">
+    <div>
+      <p><span class="tag green">strong</span> structure, boilerplate, consistency across layers, tests from Gherkin.</p>
+      <p><span class="tag red">weak</span> concurrency, accessibility, security edge cases, and “it compiles, but does it run?”</p>
+      <p>So the checks went exactly there: tests first, warnings as errors, architecture tests, a real database, an independent reviewer, the real browser — and me.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>What it produced</th><th>Caught by</th></tr>
+        <tr><td>Login answered faster for unknown emails — reveals which accounts exist</td><td>Security review → equal-cost dummy hash</td></tr>
+        <tr><td>A slow “move” response could overwrite a later edit of the same card</td><td>Review → per-task change counter</td></tr>
+        <tr><td>An architecture test that stayed green with a forbidden reference</td><td>My mutation check → allowlist</td></tr>
+        <tr><td>Release Docker build failed, local build passed</td><td>Running <code>docker compose build</code></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>14</span></div>
+</section>
+
+<!-- 15. Demo -->
+<section class="slide">
+  <p class="kicker">5 · Demo</p>
+  <h1>The app, then the API</h1>
+  <div class="grid2">
+    <div class="card soft"><h2>In the browser · localhost:4200</h2>
+      <ul class="small" style="padding-left:18px">
+        <li>Sign-up with the live password checklist; a taken email → 409</li>
+        <li>Board: three columns, overdue / due today / due tomorrow</li>
+        <li>Create with validation errors, edit, move (keyboard and drag and drop), delete</li>
+        <li>Reload: the session survives (refresh cookie), the token never touches storage</li>
+        <li>Dark mode, phone layout, an empty console</li>
+      </ul></div>
+    <div class="card soft"><h2>The API · curl and Swagger</h2>
+      <ul class="small" style="padding-left:18px">
+        <li>No token → <b>401</b></li>
+        <li>Demo login → token → <b>200</b> with the demo tasks</li>
+        <li>Invalid task → <b>400</b> with every field error at once</li>
+        <li>Another user's task → <b>404</b>, not 403</li>
+        <li>Swagger UI on both APIs with <i>Authorize</i></li>
+      </ul></div>
+  </div>
+  <p class="small muted" style="margin-top:16px"><code>docker compose up --build</code> — everything, including the seeded demo account, from a clean clone.</p>
+  <div class="footer"><span>Task Board</span><span>15</span></div>
+</section>
+
+<!-- 16. Live feature -->
+<section class="slide">
+  <p class="kicker">Live</p>
+  <h1>Now, a new feature together: due-date notifications</h1>
+  <div class="grid2">
+    <div>
+      <p class="small muted" style="margin:0 0 6px">Issue #116 — chosen from four candidates</p>
+      <table>
+        <tr><td><span class="tag green">#116</span></td><td><b>Due-date notifications</b> — a bell with what is due, and a desktop notification</td></tr>
+        <tr><td><span class="tag">#117</span></td><td>Email reminder for tasks due tomorrow</td></tr>
+        <tr><td><span class="tag amber">#118</span></td><td>Multiple projects — too big to build live</td></tr>
+        <tr><td><span class="tag amber">#119</span></td><td>Sharing tasks — changes the owner-only rule</td></tr>
+      </table>
+      <h2 style="margin-top:20px">Decisions to make with you</h2>
+      <ul class="small" style="padding-left:18px">
+        <li>Frontend from the loaded tasks, or a backend endpoint?</li>
+        <li>“Today” in which time zone?</li>
+        <li>When to ask for notification permission, and how not to nag?</li>
+      </ul>
+    </div>
+    <div>
+      <div class="phase" style="margin-top:0">How I implement it</div>
+      <div class="layers">
+        <div class="layer" style="background:var(--soft)"><b>1. Decide</b> — the questions above become an ADR</div>
+        <div class="layer" style="background:var(--red-soft)"><b>2. Red</b> — the Gherkin scenarios as failing tests</div>
+        <div class="layer" style="background:var(--green-soft)"><b>3. Green</b> — the smallest code that passes</div>
+        <div class="layer" style="background:var(--soft)"><b>4. Review</b> — the independent reviewer and Sonar</div>
+        <div class="layer" style="background:var(--accent);color:#fff"><b>5. See it</b> — the bell and the notification in the browser</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Task Board</span><span>16</span></div>
+</section>
+
+<!-- 17. Thanks -->
+<section class="slide title">
+  <p class="kicker">Thank you</p>
+  <h1>Questions and code review</h1>
+  <p>Repository: github.com/LucazDenadai/ballast-lane-tech-test</p>
+  <p style="margin-top:10px">Start here: <b style="color:#fff">README</b> → <b style="color:#fff">docs/adr</b> → <b style="color:#fff">docs/genai.md</b> → <b style="color:#fff">docs/security.md</b></p>
+  <div class="footer"><span>Task Board</span><span>17</span></div>
+</section>
+
+<script>
+  // index.html#5 shows slide 5 alone (for previews); printing ignores it.
+  const n = Number(location.hash.slice(1));
+  if (n) document.querySelectorAll('.slide').forEach((s, i) => { if (i + 1 !== n) s.remove(); });
+  if (n) document.body.style.background = 'none';
+</script>
+</body>
+</html>
