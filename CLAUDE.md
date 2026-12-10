@@ -4,7 +4,7 @@ An authenticated user manages records of the chosen use case through a frontend 
 
 **Language: everything in this repository is in English** — code, comments, docs, ADRs, tickets, commit messages and PR descriptions.
 
-- Requirements: [`docs/requirements.md`](docs/requirements.md) (original exercise text, unedited; source PDF in the repo root) and [`docs/requirements-matrix.md`](docs/requirements-matrix.md) (interpretation: FR = functional, TR = technical, A = ambiguity).
+- Requirements: [`docs/requirements.md`](docs/requirements.md) (original exercise text, unedited; the source PDF is not committed) and [`docs/requirements-matrix.md`](docs/requirements-matrix.md) (interpretation: FR = functional, TR = technical, A = ambiguity).
 - Decisions: `docs/adr/`. Domain vocabulary: `GLOSSARY.md` (created on demand).
 
 ## Rules

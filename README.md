@@ -114,7 +114,7 @@ src/
   TaskBoard.Users.Api/       sign-up, login, current user
   TaskBoard.Tasks.Api/       task CRUD
   TaskBoard.Migrator/        migrations + demo seed
-tests/                       one project per layer + architecture tests
+tests/                       one project per layer + architecture and integration tests
 frontend/                    Angular SPA
 docs/                        requirements, matrix, ADRs
 ```

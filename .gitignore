@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# The exercise PDF from Ballast Lane stays local (docs/requirements.md transcribes it)
+/Net - BLA - *.pdf

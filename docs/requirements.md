@@ -1,6 +1,6 @@
 # .NET - Technical Interview Exercise
 
-> Original exercise text, transcribed verbatim from `Net - BLA - Technical Interview Exercise - V6 (1).pdf` (repo root). Do not edit; interpretation lives in [`requirements-matrix.md`](requirements-matrix.md).
+> Original exercise text, transcribed verbatim from the exercise PDF provided by Ballast Lane (not committed). Do not edit; interpretation lives in [`requirements-matrix.md`](requirements-matrix.md).
 
 ## Project Overview
 
