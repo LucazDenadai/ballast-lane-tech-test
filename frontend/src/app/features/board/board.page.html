@@ -8,11 +8,11 @@
   </div>
 
   <!-- Always in the page: a live region announces a change, not a region inserted already filled. -->
-  <div class="visually-hidden" role="status">
+  <output class="visually-hidden">
     @if (store.loading()) {
       Loading tasks…
     }
-  </div>
+  </output>
 
   @if (store.loading()) {
     <div class="skeleton" [class.columns]="!narrow()" aria-hidden="true">

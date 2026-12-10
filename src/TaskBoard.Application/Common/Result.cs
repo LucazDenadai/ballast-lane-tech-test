@@ -35,6 +35,11 @@ public sealed class Result<T>
 
     public static implicit operator Result<T>(T value) => new(value, null);
 
-    public static implicit operator Result<T>(Error error) =>
-        new(default, error ?? throw new ArgumentNullException(nameof(error)));
+    public static implicit operator Result<T>(Error error) => Failure(error);
+
+    private static Result<T> Failure(Error error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        return new(default, error);
+    }
 }

@@ -63,7 +63,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - run: npm ci
+      # No lifecycle scripts: a compromised dependency cannot run code at install time (Sonar S6505).
+      - run: npm ci --ignore-scripts
 
       # High or critical advisories in any npm dependency fail the build (#46).
       - run: npm audit --audit-level=high
@@ -111,7 +112,7 @@ jobs:
       - name: Frontend coverage
         working-directory: frontend
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm test -- --watch=false --coverage
           # lcov paths are relative to frontend/; Sonar resolves them from the repository root.
           sed -i 's#^SF:#SF:frontend/#' coverage/frontend/lcov.info
@@ -123,14 +124,10 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
+          # Settings and the triaged rules live in SonarQube.Analysis.xml.
           dotnet sonarscanner begin \
             /k:"LucazDenadai_ballast-lane-tech-test" /o:"lucazdenadai" \
-            /d:sonar.host.url="https://sonarcloud.io" /d:sonar.token="$SONAR_TOKEN" \
-            /d:sonar.cs.opencover.reportsPaths="coverage/**/coverage.opencover.xml" \
-            /d:sonar.javascript.lcov.reportPaths="frontend/coverage/frontend/lcov.info" \
-            /d:sonar.exclusions="**/Migrations/**,frontend/coverage/**" \
-            /d:sonar.coverage.exclusions="tests/**,**/*.spec.ts,frontend/src/main.ts" \
-            /d:sonar.qualitygate.wait=true
+            /s:"$PWD/SonarQube.Analysis.xml" /d:sonar.token="$SONAR_TOKEN"
           dotnet build
           dotnet test --no-build --collect "XPlat Code Coverage;Format=opencover" --results-directory coverage
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"

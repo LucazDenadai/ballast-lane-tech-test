@@ -125,6 +125,17 @@ public sealed class SessionEndpointsTests : IDisposable
         await _refreshTokens.DidNotReceiveWithAnyArgs().FindByHashAsync(default!, default);
     }
 
+    [Theory]
+    [InlineData("/auth/refresh")]
+    [InlineData("/auth/logout")]
+    public async Task RefreshAndLogout_WithAnEmptyScriptHeader_Return403(string path)
+    {
+        using var response = await PostWithCookieAsync(path, ValidRefreshToken, scriptHeaderValue: "");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        await _refreshTokens.DidNotReceiveWithAnyArgs().FindByHashAsync(default!, default);
+    }
+
     [Fact]
     public async Task Logout_WithoutACookie_StillReturns204()
     {
@@ -133,12 +144,13 @@ public sealed class SessionEndpointsTests : IDisposable
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 
-    private async Task<HttpResponseMessage> PostWithCookieAsync(string path, string? refreshToken, bool withScriptHeader = true)
+    private async Task<HttpResponseMessage> PostWithCookieAsync(
+        string path, string? refreshToken, bool withScriptHeader = true, string scriptHeaderValue = "1")
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative));
         if (withScriptHeader)
         {
-            request.Headers.Add(AuthController.ScriptHeader, "1");
+            request.Headers.Add(AuthController.ScriptHeader, scriptHeaderValue);
         }
 
         if (refreshToken is not null)
