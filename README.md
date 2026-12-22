@@ -143,3 +143,4 @@ docs/                        requirements, matrix, ADRs
 | [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) | How issues are written and tracked. |
 | [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md) | Triage labels and their meaning. |
 | [`docs/agents/domain.md`](docs/agents/domain.md) | Where domain vocabulary and decisions live; ADR format. |
+| [`docs/agents/agent-log.md`](docs/agents/agent-log.md) | One row per agent run: errors, who caught them, and the change made to the agent. |
