@@ -38,7 +38,7 @@ An authenticated user manages records of the chosen use case through a frontend 
 | Review | `/thermo-nuclear-code-quality-review` on **every** pull request before merge (rules 9–10); `/code-review`; and `/security-review` on every change to auth, login/password handling, tokens, or external input |
 | PR text | `/pr` |
 | Map an issue, implement a ready ticket, check a diff against the ADRs | Agents in `.claude/agents/`: `issue-scout` → developer confirms the test seams → `ticket-implementer` → `adr-checker` and the reviews above, run from the main session |
-| End of session | `/retro`, `/handoff`; after the PR of a `ticket-implementer` run is reviewed, `/retro` adds a row to [`docs/agents/agent-log.md`](docs/agents/agent-log.md) |
+| End of session | `/retro`, `/handoff`; after the PR of an agent run is reviewed, each mistake the agent made goes into [`.claude/improvements/`](.claude/improvements/README.md), to be discussed and fixed before the next run |
 
 ## .NET
 
