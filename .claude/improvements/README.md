@@ -7,7 +7,7 @@ A queue of agent mistakes waiting to be discussed. One file per mistake; an empt
 1. `agent-pr-reviewer` reviews the branch of an agent run and writes one file here per finding: `YYYY-MM-DD-<issue>-<slug>.md`, with **Likely cause** `to discuss`. The developer adds files for mistakes found later.
 2. Before `ticket-implementer` runs again, the hook `.claude/hooks/pending-improvements.js` asks the developer to confirm while files are pending. It warns, it does not block.
 3. Developer and Claude discuss the cause and change what caused it: the agent file in `.claude/agents/`, a skill, `CLAUDE.md`, a test or a CI check (a mechanical mistake gets a check, not a sentence).
-4. The file is deleted in the same commit as the fix; the commit message says what went wrong and what changed. Git history keeps the record.
+4. Delete the file. The files are a local queue (git-ignored, so they survive branch switches and never land in a feature PR); the permanent record is the fix commit message, which says what went wrong and what changed.
 
 ## File template
 
